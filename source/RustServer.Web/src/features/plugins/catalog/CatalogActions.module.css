@@ -1,0 +1,116 @@
+/* Real Catalog toolbar only. Keeps the existing prototype and other screens unchanged. */
+.actions {
+  align-items: center;
+}
+
+.actions > .action,
+.actions .menuToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  margin: 0;
+  padding: .45rem .65rem;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.actions > .action {
+  color: var(--color-text);
+  background: #302e2a;
+}
+
+.actions > .action:hover:not(:disabled) {
+  color: #fff;
+  background: #555149;
+}
+
+.actions > .primaryAction {
+  color: #f6f9ea;
+  background: var(--color-accent);
+}
+
+.actions > .primaryAction:hover:not(:disabled) {
+  color: #10140b;
+  background: var(--color-accent-hover);
+}
+
+.actions > .action:disabled,
+.actions .menuItems button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.menu {
+  position: relative;
+}
+
+.actions .menuToggle {
+  color: #f2f3ed;
+  background: #35423a;
+  list-style: none;
+}
+
+.actions .menuToggle:hover {
+  background: #495c50;
+}
+
+.actions .menuToggle::-webkit-details-marker {
+  display: none;
+}
+
+.actions > .action:focus-visible,
+.actions .menuToggle:focus-visible,
+.actions .menuItems button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.menuItems {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + .25rem);
+  right: 0;
+  min-width: 14rem;
+  padding: .35rem;
+  background: #24231f;
+  border: 1px solid #403b33;
+  box-shadow: 0 .5rem 1.5rem #0009;
+}
+
+.actions .menuItems button {
+  display: block;
+  width: 100%;
+  padding: .55rem .65rem;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  font-size: .875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.actions .menuItems button:hover:not(:disabled) {
+  background: #414038;
+}
+
+/* Destructive Catalog action is separated from normal transfer commands. */
+.actions .menuItems .wipeAction {
+  margin-top: .35rem;
+  border-top: 1px solid #403b33;
+  color: #f18b80;
+}
+
+.actions .menuItems .wipeAction:hover {
+  color: #ffe2dd;
+  background: #3c1713;
+}

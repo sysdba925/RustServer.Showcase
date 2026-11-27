@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="RustServer.Auth.csproj" />
+  <Project Path="RustServer.Auth.Launcher\RustServer.Auth.Launcher.csproj" />
+  <Project Path="RustServer.Auth.Tests\RustServer.Auth.Tests.csproj" />
+</Solution>

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Server Release Management — Prototype V2</title>
+  <style>
+    /* Layout only; browser-default controls, typography and colors. */
+    body { margin: 16px; }
+    main { min-height: calc(100vh - 32px); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+    .installed { display: flex; flex-wrap: wrap; gap: 16px 32px; }
+    .installed p { margin: 8px 0; }
+    nav { margin: 16px 0; }
+    .secondary { margin-left: auto; }
+    section { margin: 24px 0; }
+    fieldset { margin: 16px 0; min-width: 0; }
+    select { max-width: 100%; }
+    .metadata { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+    .steps { display: flex; flex-wrap: wrap; gap: 16px 32px; padding-left: 24px; }
+    details { margin: 16px 0; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <!-- Standalone full-page workspace entered from Open Update Management.
+       Shared application header/sidebar are intentionally hidden.
+       Layout prototype only: no API, React, server actions or Manual workflow.
+       Backend owns installed state, readiness, failures and invalidation.
+       Dates are separate metadata fields, never derived from version numbers.
+       Operator-entered dates must be marked as such when present. -->
+  <main>
+    <h1>Update Management</h1>
+    <p><small>Prototype V2 · Example data · Layout only, no server operations.</small></p>
+
+    <fieldset>
+      <legend>Installed State</legend>
+      <div class="installed">
+        <p><strong>Server</strong><br>Stopped</p>
+        <p><strong>Rust Build</strong><br>26139947<br><small>Rust release date: Unknown</small></p>
+        <p><strong>Oxide</strong><br>2.0.7839<br><small>Oxide release date: Unknown</small></p>
+        <p><strong>Release</strong><br>No release applied<br><small>Release publication date: —</small></p>
+      </div>
+    </fieldset>
+
+    <nav class="row" aria-label="Update Management sections">
+      <button type="button" disabled>Manual Update</button>
+      <button type="button" aria-current="page"><strong>Release Apply</strong></button>
+      <span class="secondary"><small>Direct Update</small> <button type="button" disabled>Open</button></span>
+    </nav>
+
+    <section aria-labelledby="release-title">
+      <h2 id="release-title">Release Apply</h2>
+      <ol class="steps" aria-label="Release Apply sequence">
+        <li><strong>Select Release — selected</strong></li>
+        <li>Download — next</li>
+        <li>Extract — pending</li>
+        <li>Apply Rust — pending</li>
+        <li>Apply Oxide — pending</li>
+      </ol>
+
+      <section aria-labelledby="published-title">
+        <div class="row">
+          <h3 id="published-title">1. Published Releases</h3>
+          <button type="button">Load Releases</button>
+        </div>
+        <p>
+          <label for="release">Select Release</label><br>
+          <select id="release" name="release" aria-describedby="release-meta">
+            <option selected>rust-26139947-oxide-2.0.7839 (example)</option>
+          </select>
+        </p>
+        <div id="release-meta">
+          <p>Rust <strong>26139947</strong> · Oxide <strong>2.0.7839</strong> · Compatibility <strong>Unknown</strong></p>
+          <div class="metadata">
+            <span>Rust release date: Unknown</span>
+            <span>Oxide release date: Unknown</span>
+            <span>Release publication date: Unknown</span>
+          </div>
+        </div>
+      </section>
+      <hr>
+
+      <section aria-labelledby="rust-title">
+        <h3 id="rust-title">2. Rust installation</h3>
+        <p><strong>Ready to download</strong></p>
+        <p>Selected → Downloaded → Extracted → Applied</p>
+        <!-- Exactly one main Rust action. Its label follows backend state:
+             Download → Extract → Apply. No automatic operation chaining.
+             Selection does not change installed state. Apply requires a safe
+             server state confirmed by the backend. -->
+        <p><button type="button" aria-describedby="rust-action-note">Download</button></p>
+        <p id="rust-action-note"><small>Download Rust archive. Next actions: Extract, then Apply.</small></p>
+        <label for="rust-progress">Current operation progress</label>
+        <p><progress id="rust-progress" max="100" value="0">0%</progress> Not started</p>
+        <!-- Use real progress for download/extraction when supplied;
+             remove value for indeterminate work. Never fabricate percentages. -->
+      </section>
+      <hr>
+
+      <section aria-labelledby="oxide-title">
+        <h3 id="oxide-title">3. Oxide</h3>
+        <p><strong>Waiting for Rust</strong></p>
+        <p>Version 2.0.7839 · Compatibility Unknown · Apply after Rust installation</p>
+        <p><button type="button" disabled>Apply Oxide</button></p>
+        <p aria-live="polite">No Oxide operation started.</p>
+        <!-- A short activity indicator and detailed result appear during Apply.
+             Record the selected published pair only after confirmed success. -->
+      </section>
+    </section>
+
+    <hr>
+    <section aria-labelledby="details-title">
+      <h2 id="details-title">Operation Details / Errors</h2>
+      <p role="status">No active operation.</p>
+      <details>
+        <summary>Show operation log</summary>
+        <pre>No log entries. Detailed operation messages will appear here.</pre>
+      </details>
+      <!-- Errors must be visible without requiring the operator to open the log.
+           OK acknowledges the failure; it does not imply filesystem rollback.
+           Preserve completed steps only when validated by the backend. -->
+      <div id="operation-error" role="alert" hidden>
+        <h3>Operation failed</h3>
+        <pre id="backend-error">Detailed backend error text appears here.</pre>
+        <button type="button">OK</button>
+      </div>
+    </section>
+
+    <!-- Review-only samples, not permanent workflow panels.
+         No Draft card or Manual Workspace state is displayed in Release Apply. -->
+    <details>
+      <summary>Prototype: conditional confirmation and error states</summary>
+      <fieldset>
+        <legend>Before Apply, only if unfinished Manual work exists</legend>
+        <h3>Replace the current installation?</h3>
+        <p>Successfully applying this Release will reset your unfinished Manual Update progress,
+          even if it is the same Release. Continue?</p>
+        <button type="button">Cancel</button>
+        <button type="button">Confirm Apply</button>
+        <p><small>Layout sample only. In implementation, confirmed successful re-apply
+          invalidates the previous Manual workflow; return to Source → Check State.
+          Cancel, tab changes and failed application do not count as a successful reset.
+          Partial failures must reflect verified backend state.</small></p>
+      </fieldset>
+      <fieldset>
+        <legend>Error presentation example</legend>
+        <p><strong>Download failed</strong></p>
+        <pre>Example only: rust.zip checksum does not match the selected Release manifest.
+Expected SHA-256: [backend value]
+Actual SHA-256: [backend value]</pre>
+        <button type="button">OK</button>
+      </fieldset>
+    </details>
+  </main>
+</body>
+</html>

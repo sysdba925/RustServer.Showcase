@@ -1,0 +1,24 @@
+name: RustServer.Plugins CI (manual)
+
+# Run only when explicitly requested. No push or pull_request trigger.
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore
+        run: dotnet restore RustServer.Plugins.sln
+      - name: Build
+        run: dotnet build RustServer.Plugins.sln --no-restore --configuration Release
+      - name: Verify committed OpenAPI
+        run: dotnet run --project tools/RustServer.Plugins.ApiContractGenerator -- --verify
+      - name: Test
+        run: dotnet test RustServer.Plugins.sln --no-build --configuration Release

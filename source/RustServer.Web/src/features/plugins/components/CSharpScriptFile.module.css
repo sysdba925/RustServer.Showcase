@@ -1,0 +1,29 @@
+.script {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-width: 0;
+  max-width: 100%;
+  color: #e4d7f7;
+}
+.fileIcon {
+  flex: 0 0 1.65rem;
+  width: 1.65rem;
+  height: 1.95rem;
+}
+.filename {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: .875rem;
+  line-height: 1.3;
+}
+.basename { font-weight: 750; }
+.extension { color: #bda9d9; }
+.compact { gap: .38rem; }
+.compact .fileIcon {
+  flex-basis: 1.2rem;
+  width: 1.2rem;
+  height: 1.4rem;
+}
+.compact .filename { font-size: .75rem; }

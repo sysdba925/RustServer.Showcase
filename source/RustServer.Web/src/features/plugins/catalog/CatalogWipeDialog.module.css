@@ -1,0 +1,138 @@
+.dialog {
+  color: var(--color-text);
+}
+
+.header,
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: #211f1b;
+}
+
+.header {
+  border-bottom: 1px solid #403b33;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 900;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+.warning {
+  margin: 0;
+  color: #ffe2dd;
+  line-height: 1.5;
+}
+
+.confirmations {
+  display: grid;
+  gap: 2rem;
+}
+
+.confirmationRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-3);
+}
+
+.confirmationRow input {
+  flex: 0 0 auto;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--color-danger);
+  cursor: pointer;
+}
+
+.confirmationRow span {
+  color: var(--color-text);
+  line-height: 1.5;
+  cursor: default;
+}
+
+.confirmationRow input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.unavailable {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+
+.footer {
+  justify-content: flex-end;
+  border-top: 1px solid #403b33;
+}
+
+.header .close,
+.footer .cancel,
+.footer .wipePending,
+.footer .wipeReady {
+  min-height: 2.25rem;
+  padding: .45rem .65rem;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.header .close,
+.footer .cancel {
+  color: var(--color-text);
+  background: #302e2a;
+  cursor: pointer;
+}
+
+.header .close:hover,
+.footer .cancel:hover {
+  background: #555149;
+}
+
+.footer .wipePending {
+  color: #8e8a85;
+  background: #393532;
+  cursor: not-allowed;
+}
+
+.footer .wipeReady {
+  color: #fff;
+  background: #a62d25;
+  cursor: not-allowed;
+}
+
+/* The red ready appearance demonstrates the agreed UX, but execution remains disabled. */
+.header .close:focus-visible,
+.footer .cancel:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .header,
+  .body,
+  .footer {
+    padding-inline: var(--space-3);
+  }
+
+  .confirmationRow {
+    align-items: flex-start;
+  }
+}

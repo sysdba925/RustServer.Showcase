@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Update Workspace V1 — Manual Update</title>
+<style>
+:root { color-scheme:dark; font-family:Arial,Helvetica,sans-serif; background:#080808; color:#e5e5e2; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; padding:16px; }
+button, input, a { font:inherit; }
+button, a { -webkit-tap-highlight-color:transparent; }
+button { border:0; border-radius:4px; padding:11px 16px; background:#3a3a36; color:#eee; font-weight:700; cursor:pointer; }
+button:hover:not(:disabled) { filter:brightness(1.16); }
+button:disabled { cursor:default; opacity:.42; }
+a { color:#d0d7bc; text-underline-offset:3px; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline:2px solid #e6bf85; outline-offset:4px; }
+.workspace { width:min(1120px,100%); margin:0 auto; padding:24px; background:#151514; border-radius:14px; }
+.workspace-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; }
+h1 { margin:0; font-size:23px; line-height:1.2; text-transform:uppercase; letter-spacing:-.6px; }
+.product-name { margin:6px 0 0; color:#bdbdb8; font-size:13px; }
+#exit-workspace { background:#1c1c1a; color:#bfbfb9; padding:8px 16px; border-radius:24px; white-space:nowrap; }
+#exit-note { color:#c4a779; font-size:13px; }
+.installed-state { display:flex; flex-wrap:wrap; gap:6px 24px; margin:20px 0 0; padding-bottom:20px; border-bottom:1px solid #363633; color:#a9a9a3; font-size:13px; }
+.installed-state p { margin:0; line-height:1.6; }
+.installed-state strong { color:#deded8; }
+.mode-tabs { display:grid; grid-template-columns:1fr 1fr auto; align-items:center; gap:16px; padding:22px 0; }
+.mode-tabs button,.mode-tabs a { display:block; padding:11px 22px; text-align:center; border-radius:24px; background:transparent; color:#aaa; font-weight:700; text-decoration:none; }
+.mode-tabs [aria-current="page"] { background:#242423; color:#e9e9e7; }
+.mode-tabs .direct-mode { padding:8px 16px; background:#20201e; font-size:14px; }
+main { background:#232321; padding:18px; }
+.section-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+h2 { margin:0; font-size:18px; text-transform:uppercase; }
+.badge { padding:5px 9px; border-radius:18px; background:#34332d; color:#bcb9ad; font-size:12px; font-weight:700; white-space:nowrap; }
+.badge.confirmed { background:#213b28; color:#65b878; }
+.current-release { margin:16px 0 22px; padding-bottom:22px; border-bottom:1px solid #393935; color:#c7c7c2; font-size:14px; overflow-wrap:anywhere; }
+.workflow { display:grid; grid-template-columns:1fr auto 1fr auto 1fr auto 1fr auto 1.2fr; align-items:center; gap:10px; margin:0 0 20px; }
+.workflow button { position:relative; height:68px; min-width:0; padding:12px 10px; border:0; border-radius:0; background:#343431; color:#c1c1ba; font-size:14px; line-height:1.25; }
+.workflow button[data-state="completed"] { background:#4c672f; color:#edf3df; }
+.workflow button[data-state="next"] { background:#bb702f; color:#fff4e8; }
+.workflow button[aria-current="step"] { filter:brightness(1.22); }
+.workflow button[aria-current="step"]::after { content:""; position:absolute; bottom:0; left:0; width:100%; height:4px; border-radius:0; background:currentColor; }
+.workflow button:focus-visible { outline:0; text-decoration:underline; text-underline-offset:5px; }
+.workflow button:hover { filter:brightness(1.3); }
+.direction { color:#85857c; font-size:11px; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* Fixed stage frame; action toolbar stays visible. Only the Oxide list scrolls. */
+.stage-frame { height:464px; background:#30302d; border-radius:6px; overflow:hidden; }
+[data-panel] { height:100%; display:flex; flex-direction:column; }
+.stage-body { flex:1; min-height:0; overflow:hidden; padding:18px 24px 12px; display:flex; flex-direction:column; gap:12px; }
+.stage-body > * { flex-shrink:0; }
+
+h3 { margin:0; font-size:19px; }
+dl { display:grid; grid-template-columns:170px minmax(0,1fr); gap:7px 16px; margin:0; font-size:14px; line-height:1.45; }
+dt { color:#adada4; }
+dd { margin:0; overflow-wrap:anywhere; }
+p { line-height:1.5; }
+.stage-body p { margin:0; color:#bdbdb3; font-size:13px; max-width:76ch; }
+[data-operation],#load-versions { background:#4c672f; }
+[data-operation]:disabled { background:#41413a; }
+.stage-footer { flex-shrink:0; padding:14px 24px 18px; background:#30302d; display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.stage-footer [data-status] { flex-basis:100%; margin:0 0 2px; font-size:13px; color:#c8c8bd; }
+fieldset { margin:16px 0; padding:14px; border:0; background:#272724; }
+legend { padding:0 6px; color:#c5c5bc; font-size:13px; }
+#rust-path label { display:block; margin:8px 0; font-size:13px; }
+input { accent-color:#bd7b3b; }
+progress { display:block; width:100%; height:7px; margin:8px 0; accent-color:#a5bd73; }
+[data-progress] { margin:0; }
+[data-progress] ol { display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px 24px; margin:8px 0 0; padding-left:18px; font-size:12px; color:#bbbbae; line-height:1.35; }
+table { width:100%; margin:0; border-collapse:collapse; font-size:13px; }
+th,td { padding:10px 8px; text-align:left; border-bottom:1px solid #46463e; }
+th { color:#b2b2a6; font-weight:500; }
+caption { text-align:left; padding:8px; color:#adad9f; font-size:12px; }
+/* This section starts at the same Y position for every workflow stage. */
+.operation-details { margin-top:20px; padding:18px 20px; background:#1d1d1b; }
+.operation-details h3 { font-size:14px; margin:0 0 12px; }
+.operation-details pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; color:#a6a69b; font:12px/1.65 monospace; }
+#operation-message { margin:12px 0 0; font-size:12px; color:#abab9f; }
+#operation-error { margin-top:16px; padding:16px; background:#422820; }
+#operation-error h4 { margin:0 0 10px; color:#e7a184; }
+#operation-error pre { color:#e0b6a7; margin-bottom:12px; }
+.server-testing { margin:20px 0 0; background:#20201e; }
+.server-testing p { color:#9e9e94; font-size:12px; margin:8px 0 0; }
+.preview-controls { margin-top:20px; padding:16px; color:#9a9a90; background:#1c1c1a; font-size:12px; }
+.preview-controls summary { cursor:pointer; }
+.preview-controls button { margin:5px 4px 0 0; font-size:12px; padding:9px 12px; }
+
+.stage-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:42px; }
+.stage-actions { display:flex; gap:8px; flex-shrink:0; }
+.stage-actions button { min-height:40px; font-size:13px; }
+.publish-summary { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start; }
+.publish-summary dl { grid-template-columns:110px minmax(0,1fr); font-size:13px; }
+.publish-summary #publish-readiness { font-size:12px; }
+.preparation-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:22px; }
+.preparation-grid dl { grid-template-columns:130px minmax(0,1fr); align-content:start; font-size:13px; }
+.path-options { min-width:0; }
+#rust-path { margin:0 0 10px; padding:8px 10px; }
+#rust-path label { margin:5px 0; line-height:1.4; }
+.path-options #path-note { font-size:12px; }
+.stage-body > .version-list { flex:1 1 0; min-height:0; overflow:auto; scrollbar-gutter:stable; scrollbar-color:#626259 #30302d; scrollbar-width:thin; background:#292927; }
+.version-list:focus-visible { outline:0; background:#33332d; }
+.version-list th { position:sticky; top:0; background:#292927; z-index:1; }
+.version-list td { white-space:nowrap; }
+#oxide-versions tbody tr { background:#292927; cursor:pointer; }
+#oxide-versions tbody td { border:0; }
+#oxide-versions tbody tr:hover { background:#393d31; }
+#oxide-versions tbody tr:has(input:checked) { background:#43582e; color:#f0f5e9; }
+#oxide-versions tbody tr:has(input:disabled) { cursor:default; }
+#oxide-versions tbody tr:has(input:focus-visible) { filter:brightness(1.15); text-decoration:underline; text-underline-offset:4px; }
+#oxide-versions input[type="radio"] { appearance:none; display:block; position:relative; width:20px; height:20px; margin:0; border:0; outline:0; border-radius:0; background:transparent; cursor:inherit; }
+#oxide-versions input[type="radio"]:checked::after { content:"✓"; position:absolute; inset:0; color:#eff7df; font-size:20px; font-weight:700; line-height:20px; text-align:center; }
+@media(max-width:640px) {
+  body { padding:8px; } .workspace { padding:16px 12px; } main { padding:14px 10px; }
+  h1 { font-size:20px; } .mode-tabs { gap:4px; } .mode-tabs button,.mode-tabs a { padding:10px 6px; font-size:13px; }
+  .workflow { gap:5px; } .workflow button { height:68px; padding:8px 4px; font-size:11px; } .direction { font-size:8px; }
+  .stage-frame { height:640px; }
+  .publish-summary { grid-template-columns:1fr; gap:10px; }
+  [data-progress] ol { grid-template-columns:1fr 1fr; }
+  .preparation-grid { grid-template-columns:1fr; gap:12px; }
+  .stage-toolbar { flex-wrap:wrap; }
+  .stage-toolbar h3 { font-size:17px; }
+  .stage-actions { flex-wrap:wrap; }
+  .stage-actions button { padding:9px 10px; font-size:12px; }
+  .badge { font-size:10px; } h2 { font-size:16px; } .stage-body { padding:18px 14px; }
+  dl { grid-template-columns:120px minmax(0,1fr); gap:5px 10px; font-size:12px; } dd { margin:0; } .stage-footer { padding:12px 14px; }
+  th,td { padding:8px 4px; font-size:11px; }
+}
+
+</style>
+<style data-workspace-theme="v1">
+/* Common Update Workspace V1 presentation, based on accepted Release Apply V6. */
+:root { color-scheme:dark; font-family:"Roboto Condensed","Arial Narrow","Liberation Sans Narrow","Segoe UI",sans-serif; background:#0d0d0c; color:#d4d2ce; }
+* { box-sizing:border-box; border-radius:0 !important; }
+body { margin:0; padding:0; background:radial-gradient(ellipse at 8% 90%,#27130f 0%,transparent 34%),#0d0d0c; }
+.workspace,#release-apply-view { width:100%; max-width:none; margin:0; padding:32px clamp(16px,4vw,64px); min-height:100vh; background:transparent; font-size:15px; }
+button,input,select,a { font:inherit; }
+button,.workspace-exit { border:0; padding:11px 18px; background:#647e38; color:#f6f9ea; font-weight:800; letter-spacing:.3px; cursor:pointer; transition:background-color .14s,color .14s; text-decoration:none; }
+button:hover:not(:disabled),.workspace-exit:hover { background:#87a94c; color:#10140b; filter:none; }
+button:active:not(:disabled),.workspace-exit:active { background:#52682f; color:#fff; transform:translateY(1px); }
+button:disabled { opacity:.42; cursor:not-allowed; }
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible { outline:2px solid #c5db84; outline-offset:3px; }
+.workspace-heading,.workspace-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin:0 0 24px; }
+.workspace-heading h1,.workspace-head h2 { margin:0; font-size:32px; line-height:1.2; text-transform:uppercase; font-weight:800; letter-spacing:.5px; }
+.product-name { display:none; }
+.workspace-exit,#exit-workspace { display:inline-block; background:#302e2a; color:#e7e2da; padding:11px 18px; border:0; font-weight:800; letter-spacing:.3px; text-decoration:none; }
+.workspace-exit:hover,#exit-workspace:hover { background:#555149; color:#fff; }
+.installed-state,.installed { background:#1b1a18; padding:16px 20px; display:flex; flex-wrap:wrap; gap:12px 28px; margin:0; border:0; font-size:15px; color:#d4d2ce; }
+.installed-state p,.installed p { margin:0; line-height:1.5; overflow-wrap:anywhere; }
+.installed-state strong,.installed strong { color:#aeca77; }
+nav.update-modes { margin:24px 0 30px; padding:0 0 20px; border-bottom:1px solid #36332e; }
+.update-modes .mode-label { display:block; margin:0 0 10px; color:#98958f; font-size:12px; font-weight:800; letter-spacing:1.2px; }
+.update-modes .mode-tabs { display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; padding:0; margin:0; }
+.update-modes .mode-tabs a { display:inline-flex; align-items:center; justify-content:center; min-width:156px; border:0; padding:11px 18px; background:#302e2a; color:#e7e2da; font-weight:800; letter-spacing:.3px; text-decoration:none; }
+.update-modes .mode-tabs a:hover { background:#555149; color:#fff; }
+.update-modes .mode-tabs a[aria-current="page"] { background:#647e38; color:#f6f9ea; }
+.update-modes .mode-tabs a[aria-current="page"]:hover { background:#87a94c; color:#10140b; }
+.update-modes .mode-tabs a.direct-mode { min-width:auto; background:#211f1b; color:#98958f; font-weight:500; }
+.update-modes .mode-tabs a.direct-mode[aria-current="page"] { background:#647e38; color:#f6f9ea; font-weight:800; }
+main { background:transparent; padding:0; }
+.section-heading { margin:0 0 18px; }
+.section-heading h2 { font-size:19px; letter-spacing:.5px; text-transform:uppercase; }
+.panel,.update-card,.stage-frame,.stage-footer { background:#181817; }
+.stage-frame { border:0; }
+.panel { padding:20px; }
+.stage-toolbar h3 { text-transform:uppercase; letter-spacing:.5px; font-weight:800; }
+[data-operation],#load-versions,.primary { background:#647e38; }
+[data-operation]:disabled { background:#647e38; }
+.workflow { border:0; padding:0; margin:0 0 20px; }
+.workflow button { border:0; background:#302e2a; color:#bcb7ae; }
+.workflow button[data-state="completed"] { background:#647e38; color:#f6f9ea; }
+.workflow button[data-state="next"] { background:#bb702f; color:#fff4e8; }
+.workflow button:hover:not(:disabled) { filter:brightness(1.14); }
+.workflow button[aria-current="step"] { filter:brightness(1.15); }
+.workflow button[aria-current="step"]::after { height:4px; background:currentColor; }
+.workflow button:focus-visible { outline:0; text-decoration:underline; text-underline-offset:5px; }
+.operation-details,.preview-controls,details { background:#1b1a18; }
+.badge { background:#302e2a; color:#d7d3c9; }
+.badge.confirmed,.badge[data-state="done"] { background:#41522b; color:#c5db84; }
+.current-release { border-color:#36332e; }
+#oxide-versions { border-spacing:0; border-collapse:separate; }
+.version-list,#oxide-versions tbody tr { background:#181817; }
+#oxide-versions tbody tr:nth-child(even) { background:#1d1c1a; }
+#oxide-versions tbody tr:has(input):hover { background:#353329; }
+#oxide-versions tbody tr:has(input:checked),#oxide-versions tbody tr:has(input:checked):hover { background:#41522b; color:#f6f9ea; }
+#oxide-versions th { background:#101010; color:#a5a19a; text-transform:uppercase; font-size:12px; letter-spacing:.7px; }
+#oxide-versions td,#oxide-versions th { padding:12px 16px; }
+#oxide-versions input[type=radio] { border:0; background:transparent; }
+#oxide-versions input[type=radio]:focus-visible { outline:0; }
+select { background:#302e2a; color:#e7e2da; }
+@media(max-width:640px) {
+ .workspace,#release-apply-view { padding:24px 16px; }
+ .workspace-heading h1,.workspace-head h2 { font-size:25px; }
+ .update-modes .mode-tabs a { min-width:0; padding:10px 12px; font-size:13px; }
+ .installed-state,.installed { padding:14px; font-size:13px; }
+ #oxide-versions th,#oxide-versions td { padding:9px 6px; }
+}
+@media(prefers-reduced-motion:reduce) { *,*::after { animation:none !important; transition:none !important; } }
+</style>
+
+</head>
+<body>
+<div class="workspace">
+<header>
+  <div class="workspace-heading"><div><h1>Update Management</h1><p class="product-name">RustServer.Control</p></div>
+  <button type="button" id="exit-workspace">Exit Update Management</button></div>
+  <div class="installed-state"><p>Server: <strong id="server-state">Stopped</strong></p>
+  <p>Installed: Rust <span id="installed-rust">26139947</span> · Oxide <span id="installed-oxide">2.0.7839</span> · <span id="installed-release">rust-26139947-oxide-2.0.7839 (not yet checked)</span></p></div>
+<nav class="update-modes" aria-label="Update mode"><span class="mode-label">UPDATE MODE</span><div class="mode-tabs"><a href="manual-update.html" aria-current="page">Manual Update</a><a href="release-apply.html">Release Apply</a><a href="direct-update.html" class="direct-mode">Direct Update</a></div></nav>
+</header>
+<main>
+  <div class="section-heading"><h2>Manual Update</h2><span id="source-badge" class="badge">Source not checked</span></div>
+  <p class="current-release">Current Release: <span id="current-release-label">rust-26139947-oxide-2.0.7839</span></p>
+  <nav class="workflow" aria-label="Manual Update stages">
+    <button type="button" data-stage="0" aria-current="step">Source<span class="sr-only"></span></button>
+    <span class="direction" aria-hidden="true">▶</span>
+    <button type="button" data-stage="1">Update Rust<span class="sr-only"></span></button>
+    <span class="direction" aria-hidden="true">▶</span>
+    <button type="button" data-stage="2">Apply Rust<span class="sr-only"></span></button>
+    <span class="direction" aria-hidden="true">▶</span>
+    <button type="button" data-stage="3">Oxide<span class="sr-only"></span></button>
+    <span class="direction" aria-hidden="true">▶</span>
+    <button type="button" data-stage="4">Create Release<span class="sr-only"></span></button>
+  </nav>
+
+  <div class="stage-frame">
+  <section data-panel="0" aria-labelledby="source-title">
+    <div class="stage-body">
+    <div class="stage-toolbar"><h3 id="source-title">Source</h3><div class="stage-actions"><button type="button" data-operation="check">Check State</button></div></div>
+    <dl>
+      <dt>Source Release</dt><dd id="source-release">Unconfirmed — Check State required</dd>
+      <dt>Rust Build ID</dt><dd>26139947</dd>
+      <dt>Current Archive</dt><dd id="source-archive">Not checked</dd>
+    </dl>
+    <p id="source-note">A Build ID alone does not establish a published Release. Check State must confirm the published Rust/Oxide pair and its clean archive.</p>
+    <a href="release-apply.html">Open Release Apply</a>
+    </div>
+    <div class="stage-footer">    <p data-status role="status">Not checked</p>
+      </div>
+  </section>
+  <section data-panel="1" aria-labelledby="update-title" hidden>
+    <div class="stage-body">
+    <div class="stage-toolbar"><h3 id="update-title">Update Rust</h3><div class="stage-actions"><button type="button" data-operation="prepare" disabled>Update Rust</button></div></div>
+    <div class="preparation-grid">
+    <dl>
+      <dt>Source Rust Build ID</dt><dd>26139947</dd>
+      <dt>Prepared Rust Build ID</dt><dd data-build>Not prepared</dd>
+      <dt>Rust Workspace</dt><dd id="workspace">Not prepared</dd>
+      <dt>Draft Archive</dt><dd id="draft-archive">Not prepared</dd>
+    </dl>
+    <div class="path-options"><fieldset id="rust-path"><legend>Rust preparation path</legend>
+      <label><input type="radio" name="rust-path" value="update" checked> Update Rust with SteamCMD</label>
+      <label><input type="radio" name="rust-path" value="reuse"> Keep current Rust — change Oxide only</label>
+    </fieldset>
+    <p id="path-note">SteamCMD updates a clean Workspace; a new Rust Draft archive is created before Apply Rust.</p>
+    </div>
+    </div>
+    <section data-progress hidden><p data-phase>SteamCMD Update</p><progress aria-label="Rust preparation progress"></progress></section>
+    </div>
+    <div class="stage-footer">    <p data-status role="status">Not started</p>
+      </div>
+  </section>
+  <section data-panel="2" aria-labelledby="apply-title" hidden>
+    <div class="stage-body">
+    <div class="stage-toolbar"><h3 id="apply-title">Apply Rust</h3><div class="stage-actions"><button type="button" data-operation="apply" disabled>Apply Rust</button></div></div>
+    <dl>
+      <dt>Prepared Rust Build ID</dt><dd data-build>Not prepared</dd>
+      <dt>Source</dt><dd id="apply-source">Prepared Rust Workspace</dd>
+      <dt>Target</dt><dd>Runtime</dd>
+    </dl>
+    <p id="apply-note">Apply the prepared Workspace after the server confirms a safe stopped state.</p>
+    <section data-progress hidden><p data-phase>Apply Rust files</p><progress aria-label="Apply Rust progress"></progress></section>
+    </div>
+    <div class="stage-footer">    <p data-status role="status">Not started</p>
+      </div>
+  </section>
+  <section data-panel="3" aria-labelledby="oxide-title" hidden>
+    <div class="stage-body">
+    <div class="stage-toolbar"><h3 id="oxide-title">Oxide</h3><div class="stage-actions"><button id="load-versions" type="button" disabled>Load Versions</button><button type="button" data-operation="oxide" disabled>Apply Oxide</button></div></div>
+    <p>Rust Build ID: <span data-build>Not prepared</span></p>
+    <div class="version-list" role="region" aria-label="Oxide versions" tabindex="0">
+    <table id="oxide-versions" hidden>
+      <caption>Oxide versions — example display</caption>
+      <thead><tr><th scope="col" aria-label="Selection"></th><th scope="col">Version</th><th scope="col">Release date</th><th scope="col">Compatibility</th></tr></thead>
+      <tbody>
+        <tr><td><input type="radio" name="oxide" aria-label="Select Oxide 2.0.7840" checked></td><td>2.0.7840</td><td>2026-10-29</td><td>Compatible</td></tr>
+        <tr><td><input type="radio" name="oxide" aria-label="Select Oxide 2.0.7839"></td><td>2.0.7839</td><td>Unknown</td><td>Unknown</td></tr>
+<tr><td><input type="radio" name="oxide" aria-label="Select Oxide 2.0.7838"></td><td>2.0.7838</td><td>Unknown</td><td>Unknown</td></tr>
+<tr><td><input type="radio" name="oxide" aria-label="Select Oxide 2.0.7837"></td><td>2.0.7837</td><td>Unknown</td><td>Unknown</td></tr>
+<tr><td><input type="radio" name="oxide" aria-label="Select Oxide 2.0.7836"></td><td>2.0.7836</td><td>Unknown</td><td>Unknown</td></tr>
+<tr><td><input type="radio" name="oxide" aria-label="Select Oxide 2.0.7835"></td><td>2.0.7835</td><td>Unknown</td><td>Unknown</td></tr>
+<tr><td><input type="radio" name="oxide" aria-label="Select Oxide 2.0.7834"></td><td>2.0.7834</td><td>Unknown</td><td>Unknown</td></tr>
+<tr><td><input type="radio" name="oxide" aria-label="Select Oxide 2.0.7833"></td><td>2.0.7833</td><td>Unknown</td><td>Unknown</td></tr>
+<tr><td><input type="radio" name="oxide" aria-label="Select Oxide 2.0.7832"></td><td>2.0.7832</td><td>Unknown</td><td>Unknown</td></tr>
+<tr><td><input type="radio" name="oxide" aria-label="Select Oxide 2.0.7831"></td><td>2.0.7831</td><td>Unknown</td><td>Unknown</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Oxide Draft Archive: <span id="oxide-archive">Not prepared</span></p>
+    <p data-progress hidden>⏳ Applying Oxide… Awaiting server response.</p>
+    </div>
+    <div class="stage-footer">    <p data-status role="status">Not started</p>
+      </div>
+  </section>
+  <section data-panel="4" aria-labelledby="publish-title" hidden>
+    <div class="stage-body">
+    <div class="stage-toolbar"><h3 id="publish-title">Create Release</h3><div class="stage-actions"><button type="button" data-operation="publish" disabled>Create Release</button></div></div>
+    <div class="publish-summary">
+    <dl>
+      <dt>Rust Build ID</dt><dd data-build>Not prepared</dd>
+      <dt>Oxide version</dt><dd id="pair-oxide">Not applied</dd>
+      <dt>Release assets</dt><dd>rust.zip · oxide.zip · manifest.json</dd>
+    </dl>
+    <p id="publish-readiness">Unavailable — awaiting server confirmation of the applied pair, clean archives and metadata.</p>
+    </div>
+    <section data-progress hidden><p data-phase>Validate pair and assets</p><progress aria-label="Publication progress"></progress>
+      <ol><li>Validate pair and assets</li><li>Prepare manifest</li><li>Create GitHub Release</li><li>Upload rust.zip, oxide.zip and manifest.json</li><li>Verify publication</li><li>Record applied Release and clean Workspaces</li></ol>
+    </section>
+    </div>
+    <div class="stage-footer">    <p data-status role="status">Not started</p>
+      </div>
+  </section>
+  </div>
+
+  <section class="operation-details" aria-labelledby="operation-title">
+    <h3 id="operation-title">Operation Details / Error</h3>
+    <pre>Operation details / server log placeholder.</pre>
+    <p id="operation-message" role="status">No active operation.</p>
+    <div id="operation-error" hidden role="alert">
+      <h4>Operation failed</h4>
+      <pre>Example server response: OPERATION_FAILED
+The operation could not finish. Review server details before retrying.
+Valid completed steps and prepared archives remain available.
+Acknowledgement does not roll back Runtime files.</pre>
+      <button id="error-ok" type="button">OK</button>
+    </div>
+  </section>
+  <fieldset class="server-testing">
+    <legend>Server testing</legend>
+    <button id="start-server" type="button">Start Server</button>
+    <button id="stop-server" type="button">Stop Server</button>
+    <p>Testing is separate from publication. Start/Stop never marks Test Passed or confirms release readiness.</p>
+    <p>Runtime writes require backend confirmation that the server is stopped.</p>
+  </fieldset>
+</main>
+<details class="preview-controls">
+  <summary>Update Workspace V1 · Review controls</summary>
+  <p>Visual demo only. Click each operation to see progress and completion automatically, then open the next stage. No backend is connected.</p>
+  <label><input id="preview-fail-next" type="checkbox"> Show an error on the next operation</label>
+  <button type="button" id="preview-no-source">Show source absent</button>
+  <button type="button" id="preview-reapply">Show successful Release re-Apply / new attempt</button>
+</details>
+</div>
+<script>
+// Visual storyboard only. These flags describe rendered frames, not server/domain state.
+// Timed transitions demonstrate UI only. No API, JSON model, artifact checks or runtime operations.
+const $ = id => document.getElementById(id);
+const tabs = [...document.querySelectorAll('[data-stage]')];
+const panels = [...document.querySelectorAll('[data-panel]')];
+const buttons = [...document.querySelectorAll('[data-operation]')];
+let active = -1, selected = 0, reuse = false, running = false, phase = 0;
+const completed = new Set();
+let pairReadyFrame = false, errorAt = -1;
+let demoTimer = null;
+function cancelDemo() { clearTimeout(demoTimer); demoTimer = null; }
+function openStage(index) {
+  selected = index;
+  panels.forEach((panel, i) => { panel.hidden = i !== index; });
+  tabs.forEach((tab, i) => { if(i === index) tab.setAttribute('aria-current','step'); else tab.removeAttribute('aria-current'); });
+}
+function paint() {
+  tabs.forEach((tab,i) => {
+    tab.dataset.state = completed.has(i) ? 'completed' : i === tabs.findIndex((_, index) => !completed.has(index)) ? 'next' : 'pending';
+    tab.querySelector('span').textContent = completed.has(i) ? (reuse && (i===1 || i===2) ? '✅ Reused / Completed' : '✅ Completed') : active===i ? '⏳ Waiting' : i===0 || completed.has(i-1) ? '🔵 Next' : '⬜ Pending';
+  });
+  buttons.forEach((button,i) => {
+    button.disabled = active>=0 || errorAt>=0 || completed.has(i) || (i>0&&!completed.has(i-1)) || (i===4&&!pairReadyFrame) || (running&&(i===2||i===3)) || (reuse&&i===2);
+  });
+  $('load-versions').disabled = active>=0 || errorAt>=0 || !completed.has(2) || completed.has(3);
+  if($('oxide-versions').hidden) buttons[3].disabled=true;
+  $('rust-path').disabled = active>=0 || errorAt>=0 || completed.has(1);
+  document.querySelectorAll('input[name="oxide"]').forEach(radio => {radio.disabled=active>=0||errorAt>=0||completed.has(3);});
+  $('start-server').disabled=active>=0||running;
+  $('stop-server').disabled=active>=0||!running;
+  $('preview-fail-next').disabled=active>=0;
+  document.querySelector('.mode-tabs').inert=active>=0;
+  $('exit-workspace').disabled=active>=0;
+  $('publish-readiness').textContent = completed.has(4) ? 'Published pair recorded as applied. Workspaces cleaned (example response).' : pairReadyFrame ? 'Server response: installed pair, clean archives and metadata are ready. Publish when you decide testing is sufficient.' : 'Unavailable — awaiting server confirmation of the applied pair, clean archives and metadata.';
+  $('server-state').textContent=running?'Running':'Stopped';
+  $('source-badge').textContent=completed.has(0)?'Source confirmed':'Source not checked';
+  $('source-badge').classList.toggle('confirmed',completed.has(0));
+  $('current-release-label').textContent=$('installed-release').textContent;
+  if(running) $('apply-note').textContent='Runtime write blocked: server is running. Backend must reject this operation.';
+  else $('apply-note').textContent=reuse?'Rust is unchanged. No SteamCMD and no Apply Rust copy are needed; the existing clean archive is reused.':'Apply the prepared Workspace after the server confirms a safe stopped state.';
+}
+function progressText() {
+  if(active===1) return reuse?'Confirm existing clean Rust archive':phase===0?'SteamCMD Update in clean Workspace':'Create Rust Draft Archive and metadata';
+  if(active===4) return ['Validate pair and assets','Prepare manifest','Create GitHub Release','Upload rust.zip, oxide.zip and manifest.json','Verify publication','Record applied Release and clean Workspaces'][phase];
+  return 'Awaiting server response';
+}
+function endWaiting() {
+  panels.forEach(panel=>{const p=panel.querySelector('[data-progress]');if(p)p.hidden=true;});
+}
+tabs.forEach((tab,i)=>tab.onclick=()=>openStage(i));
+buttons.forEach((button,i)=>button.onclick=()=>{
+  if(button.disabled || active>=0) return;
+  cancelDemo();active=i;phase=0;
+  const failNext=$('preview-fail-next').checked;
+  $('preview-fail-next').checked=false;
+  panels[i].querySelector('[data-status]').textContent='⏳ In progress — visual demo';
+  const progress=panels[i].querySelector('[data-progress]');if(progress)progress.hidden=false;
+  const label=panels[i].querySelector('[data-phase]');if(label)label.textContent=progressText();
+  $('operation-message').textContent='Playing the operation preview… No server request is sent.';
+  paint();
+  const lastPhase=i===4?5:i===1&&!reuse?1:0;
+  function advanceDemo() {
+    if(failNext) { showDemoFailure(); return; }
+    if(phase<lastPhase) {
+      phase++;
+      panels[i].querySelector('[data-phase]').textContent=progressText();
+      demoTimer=setTimeout(advanceDemo,650);
+    } else completeDemo();
+  }
+  demoTimer=setTimeout(advanceDemo,650);
+});
+function completeDemo() {
+  cancelDemo();
+  if(active<0)return;
+  const i=active;
+  completed.add(i);panels[i].querySelector('[data-status]').textContent='✅ Completed — visual demo';
+  if(i===0){$('source-release').textContent='rust-26139947-oxide-2.0.7839 — published pair confirmed';$('source-archive').textContent='Existing clean rust.zip — confirmed';$('installed-release').textContent='rust-26139947-oxide-2.0.7839';$('source-note').textContent='Published Rust/Oxide pair and clean source archive confirmed by example server response.';}
+  if(i===1){
+    document.querySelectorAll('[data-build]').forEach(el=>el.textContent=reuse?'26139947 — unchanged':'26150001');
+    $('workspace').textContent=reuse?'Not required — Rust was not updated':'Prepared Workspace retained for Apply Rust';
+    $('draft-archive').textContent=reuse?'Existing clean rust.zip reused; no new Rust Draft':'New clean rust.zip Draft — archive and metadata ready';
+    $('apply-source').textContent=reuse?'Existing applied Rust and clean source archive':'Prepared Rust Workspace';
+    if(reuse){completed.add(2);panels[2].querySelector('[data-status]').textContent='✅ Reused — no Rust update or runtime copy';}
+  }
+  if(i===2){$('installed-rust').textContent='26150001';$('installed-oxide').textContent='Not confirmed';$('installed-release').textContent='No release applied';}
+  if(i===3){
+    const version=document.querySelector('input[name="oxide"]:checked').closest('tr').children[1].textContent;
+    $('pair-oxide').textContent=version;$('installed-oxide').textContent=version;$('installed-release').textContent='No release applied';$('oxide-archive').textContent='oxide.zip — ready';pairReadyFrame=true;
+  }
+  if(i===4){$('installed-release').textContent='Published pair (example)';$('workspace').textContent='Cleaned after publication verification';}
+  endWaiting();active=-1;$('operation-message').textContent='Preview completed. The completed stage is green; the next stage is orange. Click it to continue.';paint();
+};
+function showDemoFailure() {
+  cancelDemo();
+  if(active<0)return;
+  errorAt=active;panels[active].querySelector('[data-status]').textContent='❌ Failed — acknowledge with OK';active=-1;endWaiting();$('operation-error').hidden=false;$('operation-message').textContent='Failure response shown. Earlier completed stages are retained.';paint();
+};
+$('error-ok').onclick=()=>{
+  if(errorAt>=0)panels[errorAt].querySelector('[data-status]').textContent='Ready to retry — previous valid work retained';
+  errorAt=-1;$('operation-error').hidden=true;$('operation-message').textContent='Acknowledged. No runtime rollback is implied.';paint();
+};
+document.querySelectorAll('input[name="rust-path"]').forEach(radio=>radio.onchange=()=>{
+  reuse=radio.value==='reuse';
+  buttons[1].textContent=reuse?'Confirm existing Rust archive':'Update Rust';
+  $('path-note').textContent=reuse?'Rust stays at Build ID 26139947. SteamCMD is not run; the existing clean Rust archive is reused.':'SteamCMD updates a clean Workspace; a new Rust Draft archive is created before Apply Rust.';
+  paint();
+});
+document.querySelectorAll('#oxide-versions tbody tr').forEach(row => {
+  row.onclick = () => {
+    const choice = row.querySelector('input[name="oxide"]');
+    if (choice.disabled) return;
+    choice.checked = true;
+    choice.focus({preventScroll:true});
+  };
+});
+$('load-versions').onclick=()=>{$('oxide-versions').hidden=false;$('load-versions').textContent='Refresh';paint();};
+$('start-server').onclick=()=>{running=true;paint();};
+$('stop-server').onclick=()=>{running=false;paint();};
+function sourceFrame(absent) {
+  cancelDemo();
+  completed.clear();active=-1;errorAt=-1;pairReadyFrame=false;reuse=false;running=false;endWaiting();
+  panels.forEach(panel=>panel.querySelector('[data-status]').textContent='Not started');
+  document.querySelector('input[value="update"]').checked=true;buttons[1].textContent='Update Rust';
+  $('path-note').textContent='SteamCMD updates a clean Workspace; a new Rust Draft archive is created before Apply Rust.';
+  $('installed-rust').textContent='26139947';$('installed-oxide').textContent='2.0.7839';
+  $('installed-release').textContent=absent?'No release applied':'rust-26139947-oxide-2.0.7839 (not yet checked)';
+  $('source-release').textContent=absent?'No published Release confirmed':'Unconfirmed — Check State required';
+  $('source-archive').textContent='Not checked';
+  $('source-note').textContent=absent?'Source remains unconfirmed. Apply a published pair in Release Apply, return here, then Check State.':'Successful Release re-Apply, even of the same pair, invalidates prior Manual progress. Check State is required again.';
+  panels[0].querySelector('[data-status]').textContent=absent?'Source unavailable':'Not checked';
+  document.querySelectorAll('[data-build]').forEach(el=>el.textContent='Not prepared');
+  $('workspace').textContent='Not prepared';$('draft-archive').textContent='Not prepared';$('apply-source').textContent='Prepared Rust Workspace';$('pair-oxide').textContent='Not applied';$('oxide-archive').textContent='Not prepared';
+  $('oxide-versions').hidden=true;$('load-versions').textContent='Load Versions';$('operation-error').hidden=true;
+  $('operation-message').textContent='Example source state shown; no Release Apply action was invoked.';openStage(0);paint();
+}
+$('preview-no-source').onclick=()=>sourceFrame(true);
+$('preview-reapply').onclick=()=>sourceFrame(false);
+$('exit-workspace').onclick=()=>{if(active<0)exitWorkspace();};
+paint();
+
+</script>
+<script>
+// Navigation-only host bridge: keep each visual prototype mounted when changing tabs.
+function exitWorkspace() {
+  if (window.parent !== window) window.parent.postMessage({kind:'update-workspace-exit'}, '*');
+  else location.href='../../server-operations/prototype-v2.html';
+}
+document.querySelectorAll('.update-modes a').forEach(link => link.addEventListener('click', event => {
+  if (window.parent === window) return;
+  event.preventDefault();
+  const page=link.getAttribute('href').replace('.html','');
+  window.parent.postMessage({kind:'update-workspace-mode',page}, '*');
+}));
+const exitLink=document.querySelector('a#exit-workspace');
+if(exitLink) exitLink.addEventListener('click',event=>{event.preventDefault();exitWorkspace();});
+
+document.querySelectorAll('a[href="release-apply.html"]:not(.update-modes a)').forEach(link=>link.addEventListener('click',event=>{if(window.parent!==window){event.preventDefault();window.parent.postMessage({kind:'update-workspace-mode',page:'release-apply'},'*');}}));
+</script></body>
+</html>

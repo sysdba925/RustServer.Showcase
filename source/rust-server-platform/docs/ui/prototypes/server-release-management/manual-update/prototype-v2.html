@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manual Update — Prototype V2</title>
+</head>
+<body>
+<header>
+  <h1>Update Management</h1>
+  <p>Manual Update · Prototype V2 · Visual layout only</p>
+  <p>Server: <strong id="server-state">Stopped</strong></p>
+  <p>Installed: Rust 26139947 · Oxide 2.0.7839 · rust-26139947-oxide-2.0.7839</p>
+</header>
+<main>
+  <h2>Manual Update</h2>
+  <nav aria-label="Manual Update stages">
+    <button type="button" data-stage="0" aria-current="step">1. Source <span>🔵 Next</span></button>
+    <button type="button" data-stage="1">2. Update Rust <span>⬜ Pending</span></button>
+    <button type="button" data-stage="2">3. Apply Rust <span>⬜ Pending</span></button>
+    <button type="button" data-stage="3">4. Oxide <span>⬜ Pending</span></button>
+    <button type="button" data-stage="4">5. Create Release <span>⬜ Pending</span></button>
+  </nav>
+
+  <section data-panel="0" aria-labelledby="source-title">
+    <h3 id="source-title">Source</h3>
+    <dl>
+      <dt>Source Release</dt><dd>rust-26139947-oxide-2.0.7839</dd>
+      <dt>Rust Build ID</dt><dd>26139947</dd>
+      <dt>Current Archive</dt><dd>rust.zip</dd>
+    </dl>
+    <button type="button" data-complete>Check State</button>
+    <p data-status role="status">Not checked</p>
+    <button type="button" data-open="1">Next: Update Rust →</button>
+  </section>
+
+  <section data-panel="1" aria-labelledby="update-title" hidden>
+    <h3 id="update-title">Update Rust</h3>
+    <dl>
+      <dt>Source Rust Build ID</dt><dd>26139947</dd>
+      <dt>Prepared Rust Build ID</dt><dd>26150001</dd>
+      <dt>Rust Workspace</dt><dd>Clean temporary Workspace</dd>
+      <dt>Draft Archive</dt><dd>rust.zip</dd>
+    </dl>
+    <button type="button" data-complete>Update Rust</button>
+    <button type="button" data-complete>Keep current Rust — change Oxide only</button>
+    <p data-status role="status">Not started</p>
+    <button type="button" data-open="0">← Source</button>
+    <button type="button" data-open="2">Next: Apply Rust →</button>
+  </section>
+
+  <section data-panel="2" aria-labelledby="apply-title" hidden>
+    <h3 id="apply-title">Apply Rust</h3>
+    <dl>
+      <dt>Prepared Rust Build ID</dt><dd>26150001</dd>
+      <dt>Source</dt><dd>Prepared Rust Workspace</dd>
+      <dt>Target</dt><dd>Runtime</dd>
+    </dl>
+    <button type="button" data-complete>Apply Rust</button>
+    <p data-status role="status">Not started</p>
+    <button type="button" data-open="1">← Update Rust</button>
+    <button type="button" data-open="3">Next: Oxide →</button>
+  </section>
+
+  <section data-panel="3" aria-labelledby="oxide-title" hidden>
+    <h3 id="oxide-title">Oxide</h3>
+    <p>Rust Build ID: 26150001</p>
+    <button id="load-versions" type="button">Load Versions</button>
+    <table id="oxide-versions" hidden>
+      <caption>Oxide versions — example display</caption>
+      <thead><tr><th scope="col">Select</th><th scope="col">Version</th><th scope="col">Release date</th><th scope="col">Compatibility</th></tr></thead>
+      <tbody>
+        <tr><td><input type="radio" name="oxide" aria-label="Select Oxide 2.0.7840" checked></td><td>2.0.7840</td><td>2026-10-29</td><td>Compatible</td></tr>
+        <tr><td><input type="radio" name="oxide" aria-label="Select Oxide 2.0.7839"></td><td>2.0.7839</td><td>Unknown</td><td>Unknown</td></tr>
+      </tbody>
+    </table>
+    <p>Oxide Draft Archive: oxide.zip</p>
+    <button type="button" data-complete>Apply Oxide</button>
+    <p data-status role="status">Not started</p>
+    <button type="button" data-open="2">← Apply Rust</button>
+    <button type="button" data-open="4">Next: Create Release →</button>
+  </section>
+
+  <section data-panel="4" aria-labelledby="publish-title" hidden>
+    <h3 id="publish-title">Create Release</h3>
+    <dl>
+      <dt>Rust Build ID</dt><dd>26150001</dd>
+      <dt>Oxide version</dt><dd>2.0.7840</dd>
+      <dt>Release assets</dt><dd>rust.zip · oxide.zip · manifest.json</dd>
+    </dl>
+    <button type="button" data-complete>Create Release</button>
+    <p data-status role="status">Not started</p>
+    <button type="button" data-open="3">← Oxide</button>
+    <button id="restart-preview" type="button">Restart preview</button>
+  </section>
+
+  <section aria-labelledby="operation-title">
+    <h3 id="operation-title">Operation Details / Error</h3>
+    <pre>Operation details will appear here.</pre>
+  </section>
+  <fieldset>
+    <legend>Server testing</legend>
+    <button id="start-server" type="button">Start Server</button>
+    <button id="stop-server" type="button">Stop Server</button>
+  </fieldset>
+</main>
+<script>
+// Presentation only: toggle screens and labels. No data model, validation or operations.
+const tabs = [...document.querySelectorAll('[data-stage]')];
+const panels = [...document.querySelectorAll('[data-panel]')];
+function openStage(index) {
+  panels.forEach((panel, i) => { panel.hidden = i !== index; });
+  tabs.forEach((tab, i) => {
+    if (i === index) tab.setAttribute('aria-current', 'step');
+    else tab.removeAttribute('aria-current');
+  });
+}
+tabs.forEach((tab, i) => tab.addEventListener('click', () => openStage(i)));
+document.querySelectorAll('[data-open]').forEach(button => {
+  button.addEventListener('click', () => openStage(Number(button.dataset.open)));
+});
+panels.forEach((panel, i) => {
+  panel.querySelectorAll('[data-complete]').forEach(button => button.addEventListener('click', () => {
+    panel.querySelector('[data-status]').textContent = '✅ Completed';
+    panel.querySelectorAll('[data-complete]').forEach(control => { control.disabled = true; });
+    tabs[i].querySelector('span').textContent = '✅ Completed';
+    const next = tabs[i + 1]?.querySelector('span');
+    if (next && next.textContent !== '✅ Completed') next.textContent = '🔵 Next';
+  }));
+});
+document.getElementById('load-versions').addEventListener('click', event => {
+  document.getElementById('oxide-versions').hidden = false;
+  event.currentTarget.textContent = 'Refresh';
+});
+document.getElementById('start-server').addEventListener('click', () => {
+  document.getElementById('server-state').textContent = 'Running';
+});
+document.getElementById('stop-server').addEventListener('click', () => {
+  document.getElementById('server-state').textContent = 'Stopped';
+});
+document.getElementById('restart-preview').addEventListener('click', () => location.reload());
+</script>
+</body>
+</html>

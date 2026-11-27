@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "formats": [
+    "env"
+  ],
+  "syntax": {
+    "encoding": "UTF-8",
+    "assignment": "KEY=VALUE",
+    "comments": "Empty lines and lines starting with # are ignored.",
+    "values": "Unquoted single-line values from the shared rust-server-platform/config/topology.env.example and docker/rust-server/.env.example. Inline comments and quotes are not supported."
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^RUSTSERVER_[A-Z0-9_]+$": {
+      "type": "string",
+      "description": "Other platform-owned RustServer topology fields are accepted but are not interpreted by Versions."
+    }
+  },
+  "properties": {
+    "RUSTSERVER_VERSIONS_URL": {
+      "type": "string",
+      "required": true,
+      "description": "Versions HTTP/HTTPS listener URL; validated by existing API runtime validation."
+    },
+    "RUSTSERVER_VERSIONS_BIND_HOST": {
+      "type": "string",
+      "required": true,
+      "description": "Canonical IPv4 bind host; validated by existing API runtime validation."
+    },
+    "RUSTSERVER_RCON_GRPC_URL": {
+      "type": "string",
+      "required": true,
+      "description": "RCON gRPC HTTP/HTTPS endpoint; validated by existing API runtime validation."
+    }
+  },
+  "required": [
+    "RUSTSERVER_VERSIONS_URL",
+    "RUSTSERVER_VERSIONS_BIND_HOST",
+    "RUSTSERVER_RCON_GRPC_URL"
+  ],
+  "rustServerEnv": {
+    "fileName": "rust-server.env",
+    "format": "env",
+    "description": "Bootstrap-provisioned Rust Dedicated configuration in the same directory as topology.env. Values are consumed as data, never sourced by a shell.",
+    "type": "object",
+    "additionalProperties": false,
+    "patternProperties": {
+      "^RUST_SERVER_[A-Z0-9_]+$": {
+        "type": "string",
+        "description": "Other Rust Dedicated settings are owned by the platform and Control, not interpreted by Versions."
+      }
+    },
+    "properties": {
+      "RUST_SERVER_PATH": {
+        "type": "string",
+        "required": true,
+        "pattern": "^/",
+        "description": "Absolute Linux host path of the Rust Dedicated installation. Used to locate the Steam appmanifest and Oxide.Rust.dll.",
+        "secret": false
+      }
+    },
+    "required": [
+      "RUST_SERVER_PATH"
+    ]
+  }
+}

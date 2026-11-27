@@ -1,0 +1,9 @@
+.tableScroll { max-width: 100%; overflow-x: auto; margin: .8rem 0; }
+.table { width: 100%; border-collapse: collapse; font-size: .82rem; color: var(--color-text); }
+.table th, .table td { padding: .7rem .65rem; text-align: left; border-bottom: 1px solid #36332e; }
+.table th { color: #aaa69e; font-size: .75rem; font-weight: 800; white-space: nowrap; }
+.table td:first-child { overflow-wrap: anywhere; min-width: 6rem; }
+.steamId { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.loading { display: flex; align-items: center; gap: .65rem; color: #aaa69e; font-size: .85rem; }
+.issues { margin: .4rem 0 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
+.result { padding: .6rem .8rem; background: #29321e; color: #add17b; font-size: .8rem; }

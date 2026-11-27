@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "formats": [
+    "env"
+  ],
+  "syntax": {
+    "encoding": "UTF-8",
+    "assignment": "KEY=VALUE",
+    "comments": "Blank lines and lines starting with # (after optional leading whitespace) are ignored.",
+    "emptyValues": "Empty values permitted for optional strings unless minLength is declared.",
+    "quotes": "Unquoted values or fully paired single/double quotes; double-quoted escapes for backslash, double quote, dollar and backtick are decoded (systemd EnvironmentFile compatible subset). No shell evaluation or multiline values."
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "GOOGLE_CLIENT_ID": {
+      "type": "string",
+      "required": true,
+      "minLength": 1,
+      "secret": false,
+      "description": "Google OAuth client ID supplied by the external runtime."
+    },
+    "GOOGLE_CLIENT_SECRET": {
+      "type": "string",
+      "required": true,
+      "minLength": 1,
+      "secret": true,
+      "description": "Google OAuth client secret supplied by the external runtime."
+    },
+    "ADMIN_USERNAME": {
+      "type": "string",
+      "required": false,
+      "minLength": 1,
+      "secret": false,
+      "description": "Initial administrator name, needed only for an empty user database."
+    },
+    "ADMIN_PASSWORD": {
+      "type": "string",
+      "required": false,
+      "minLength": 12,
+      "secret": true,
+      "description": "Initial administrator password, needed only for an empty user database."
+    },
+    "Bootstrap__AdminUserName": {
+      "type": "string",
+      "required": false,
+      "secret": false,
+      "deprecated": true,
+      "ignored": true,
+      "description": "Legacy compatibility entry; ignored by Auth. Remove when possible."
+    }
+  },
+  "required": [
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET"
+  ],
+  "dependentRequired": {
+    "ADMIN_USERNAME": [
+      "ADMIN_PASSWORD"
+    ],
+    "ADMIN_PASSWORD": [
+      "ADMIN_USERNAME"
+    ]
+  },
+  "externalRuntimeConfiguration": {
+    "RUSTSERVER_AUTH_URL": {
+      "type": "string",
+      "required": true,
+      "source": "runtime environment (provisioned from platform topology)",
+      "description": "Platform-owned HTTP loopback listener with explicit port. Checked using the existing AuthTopology.RequireUrl during validation and startup."
+    }
+  },
+  "security": {
+    "linuxFilePermissions": "File must be readable by the caller and may not be accessible by other users or writable by its group."
+  }
+}

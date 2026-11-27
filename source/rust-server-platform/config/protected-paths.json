@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "rules": [
+    { "path": "server/", "action": "deny-rust" },
+    { "path": "oxide/", "action": "deny-rust" },
+    { "path": "cfg/", "action": "merge-preserve-existing" },
+    { "path": "cfg/ai/", "action": "replace-from-rust" }
+  ]
+}

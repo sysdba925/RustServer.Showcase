@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Update Workspace V1</title>
+<style>html,body{margin:0;height:100%;background:#0d0d0c}iframe{display:block;width:100%;height:100%;border:0}iframe[hidden]{display:none}</style></head>
+<body>
+<iframe id="manual-update" title="Manual Update" src="workspace-v1/manual-update.html"></iframe>
+<iframe id="release-apply" title="Release Apply" data-src="workspace-v1/release-apply.html" hidden></iframe>
+<iframe id="direct-update" title="Direct Update" data-src="workspace-v1/direct-update.html" hidden></iframe>
+<script>
+const frames=[...document.querySelectorAll('iframe')];
+function show(page){
+ const target=frames.find(frame=>frame.id===page)||frames[0];
+ if(!target.hasAttribute('src'))target.src=target.dataset.src;
+ frames.forEach(frame=>{frame.hidden=frame!==target;});
+ if(location.hash.slice(1)!==target.id)location.hash=target.id;
+ document.title=target.title+' — Update Workspace V1';
+}
+window.addEventListener('message',event=>{
+ // Only our mounted child windows may control navigation, including local-file origins.
+ if(!frames.some(frame=>frame.contentWindow===event.source))return;
+ if(event.data?.kind==='update-workspace-mode'&&frames.some(frame=>frame.id===event.data.page))show(event.data.page);
+ if(event.data?.kind==='update-workspace-exit')location.href='../server-operations/prototype-v2.html';
+});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
+</body></html>

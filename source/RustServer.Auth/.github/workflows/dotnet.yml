@@ -1,0 +1,19 @@
+name: .NET build and test
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop, 'feature/issue-1-*']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore RustServer.Auth.slnx
+      - run: dotnet build RustServer.Auth.slnx --configuration Release --no-restore
+      - run: dotnet test RustServer.Auth.slnx --configuration Release --no-build

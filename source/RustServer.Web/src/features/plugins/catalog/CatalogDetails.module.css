@@ -1,0 +1,7 @@
+.back { padding: .55rem .8rem; color: #e7e2da; background: #302e2a; border: 1px solid #504c42; text-decoration: none; }
+.text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.deleteButton { color: #ffd1cd !important; border-color: #a4443b !important; }
+
+.scriptIdentity { display: grid; gap: .4rem; margin-top: .8rem; }
+.scriptLabel { color: var(--color-muted-text); font-size: .6875rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.unmapped { color: var(--color-muted-text); font-size: .875rem; }

@@ -1,0 +1,47 @@
+name: Bootstrap Protected Paths
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "config/protected-paths.json"
+      - "deploy/bootstrap/steps/80-prepare-host.sh"
+      - "deploy/operator/rust-clean.ps1"
+      - "deploy/tests/operator-file-transfer.tests.ps1"
+      - "deploy/bootstrap/steps/85-provision-systemd.sh"
+      - "deploy/systemd/rustserver-control.service"
+      - "deploy/tests/bootstrap-reconcile-smoke.sh"
+      - "deploy/common/**"
+      - ".github/workflows/bootstrap-protected-paths.yml"
+  workflow_dispatch:
+
+jobs:
+  bootstrap-smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Shell syntax and policy JSON
+        run: |
+          set -euo pipefail
+          find deploy -type f -name '*.sh' -print0 | xargs -0 -n 1 bash -n
+          python3 -m json.tool config/protected-paths.json >/dev/null
+          git diff --check HEAD~2
+      - name: Verify Operator Installer transfer manifest (no SSH)
+        shell: pwsh
+        run: ./deploy/tests/operator-file-transfer.tests.ps1
+      - name: Disposable Bootstrap reconciliation smoke
+        run: |
+          set -euo pipefail
+          docker run --rm --privileged \
+            -e RUSTSERVER_BOOTSTRAP_TEST_CONTAINER=1 \
+            -v "$PWD:/source:ro" ubuntu:24.04 /bin/bash -euc '
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update -qq
+              apt-get install -y -qq acl >/dev/null
+              getent group docker >/dev/null || groupadd docker
+              bash /source/deploy/tests/install-config-smoke.sh
+              bash /source/deploy/tests/bootstrap-reconcile-smoke.sh
+              bash /source/deploy/tests/service-data-migration-smoke.sh
+            '

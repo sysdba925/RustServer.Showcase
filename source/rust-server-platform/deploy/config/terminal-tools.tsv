@@ -1,0 +1,21 @@
+group	command	executable	method	source	amd64	arm64	description
+РЕДАКТОРЫ И ФАЙЛЫ	termide	termide	GITHUB	termide/termide	termide-*-x86_64-unknown-linux-gnu.tar.gz	termide-*-aarch64-unknown-linux-gnu.tar.gz	Terminal IDE: файлы и код прямо через SSH
+РЕДАКТОРЫ И ФАЙЛЫ	micro	micro	APT	micro	-	-	Редактор текста, почти как Блокнот
+РЕДАКТОРЫ И ФАЙЛЫ	hx	hx	GITHUB	helix-editor/helix	helix-*-x86_64-linux.tar.xz	helix-*-aarch64-linux.tar.xz	Helix: редактор кода с подсветкой и LSP
+РЕДАКТОРЫ И ФАЙЛЫ	mc	mc	APT	mc	-	-	Две панели: копировать и двигать файлы
+РЕДАКТОРЫ И ФАЙЛЫ	yazi	yazi	GITHUB	sxyazi/yazi	yazi-x86_64-unknown-linux-gnu.deb	yazi-aarch64-unknown-linux-gnu.deb	Файловый менеджер с предпросмотром
+РЕДАКТОРЫ И ФАЙЛЫ	bat	batcat	APT	bat	-	-	Красиво показать содержимое файла
+GIT И DOCKER	lazygit	lazygit	GITHUB	jesseduffield/lazygit	lazygit_*_linux_x86_64.tar.gz	lazygit_*_linux_arm64.tar.gz	Git через меню, без длинных команд
+GIT И DOCKER	lazydocker	lazydocker	GITHUB	jesseduffield/lazydocker	lazydocker_*_Linux_x86_64.tar.gz	lazydocker_*_Linux_arm64.tar.gz	Docker: контейнеры, статус и логи
+СЕРВЕР И ЛОГИ	btop	btop	APT	btop	-	-	Процессор, память и нагрузка в цвете
+СЕРВЕР И ЛОГИ	tmux	tmux	APT	tmux	-	-	SSH отвалился, а сессия осталась
+СЕРВЕР И ЛОГИ	systemctl-tui	systemctl-tui	GITHUB	rgwood/systemctl-tui	systemctl-tui_*_amd64.deb	systemctl-tui_*_arm64.deb	Запускать и перезапускать Linux-службы
+СЕРВЕР И ЛОГИ	lazyjournal	lazyjournal	GITHUB	Lifailon/lazyjournal	lazyjournal-*-amd64.deb	lazyjournal-*-arm64.deb	Системные логи через удобное меню
+СЕРВЕР И ЛОГИ	lnav	lnav	APT	lnav	-	-	Искать ошибки в логах
+ДИСКИ И ПОИСК	ncdu	ncdu	APT	ncdu	-	-	Найти папки, которые сожрали диск
+ДИСКИ И ПОИСК	duf	duf	APT	duf	-	-	Сколько свободного места на диске
+ДИСКИ И ПОИСК	dust	dust	GITHUB	bootandy/dust	du-dust_*_amd64.deb	-	Какие файлы и папки самые тяжёлые
+ДИСКИ И ПОИСК	rg	rg	APT	ripgrep	-	-	Быстро искать текст внутри файлов
+ДИСКИ И ПОИСК	fzf	fzf	APT	fzf	-	-	Удобно выбирать из длинного списка
+РАЗРАБОТКА	jq	jq	APT	jq	-	-	Красиво показать JSON и достать поля
+РАЗРАБОТКА	posting	posting	PIPX	posting	-	-	HTTP-запросы к API, как Postman

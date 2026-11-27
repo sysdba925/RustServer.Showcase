@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "formats": [
+    "env"
+  ],
+  "syntax": {
+    "encoding": "UTF-8",
+    "assignment": "KEY=VALUE",
+    "comments": "Empty lines and lines starting with # are ignored.",
+    "values": "Unquoted single-line values, as in rust-server-platform/config/topology.env.example."
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^RUSTSERVER_[A-Za-z0-9_]+$": {
+      "type": "string",
+      "description": "Other platform-owned RustServer topology fields are accepted, but are not interpreted by Control."
+    }
+  },
+  "properties": {
+    "RUSTSERVER_AUTH_URL": {
+      "type": "string",
+      "required": true,
+      "description": "Auth HTTP listener URL. Validated by existing AuthTopology.RequireUrl at startup."
+    },
+    "RUSTSERVER_CONTROL_URL": {
+      "type": "string",
+      "required": true,
+      "description": "Control advertised HTTP or HTTPS URL. Validated at startup."
+    },
+    "RUSTSERVER_CONTROL_BIND_HOST": {
+      "type": "string",
+      "required": true,
+      "description": "Control IPv4 bind interface. Validated at startup."
+    },
+    "RUSTSERVER_RCON_GRPC_URL": {
+      "type": "string",
+      "required": true,
+      "description": "RCON gRPC HTTP or HTTPS URL. Validated at startup."
+    },
+    "RUSTSERVER_RCON_URL": {
+      "type": "string",
+      "required": true,
+      "description": "Rust WebRCON websocket URL. Validated at startup."
+    }
+  },
+  "required": [
+    "RUSTSERVER_AUTH_URL",
+    "RUSTSERVER_CONTROL_URL",
+    "RUSTSERVER_CONTROL_BIND_HOST",
+    "RUSTSERVER_RCON_GRPC_URL",
+    "RUSTSERVER_RCON_URL"
+  ]
+}

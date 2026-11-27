@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server Release Management — Prototype V4</title>
+</head>
+<body>
+<div id="release-apply-view">
+  <style>
+    #release-apply-view { color-scheme: light dark; color: light-dark(#202020,#eee); background: light-dark(#fff,#181818); padding: 24px; font: 14px system-ui,sans-serif; }
+    #release-apply-view h2 { font-size: 22px; font-weight: 500; margin: 0 0 16px; }
+    #release-apply-view h3 { font-size: 17px; font-weight: 500; }
+    #release-apply-view .row { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+    #release-apply-view button, #release-apply-view select { font:inherit; color:inherit; background:light-dark(#f5f5f5,#292929); border:1px solid light-dark(#aaa,#666); border-radius:0; padding:8px 12px; }
+    #release-apply-view button:disabled { opacity:.45; }
+    #release-apply-view nav { margin:24px 0; }
+    #release-apply-view .secondary { margin-left:auto; }
+    #release-apply-view .selected { border-bottom:3px solid currentColor; }
+    #release-apply-view select { width:100%; margin:12px 0 16px; }
+    #release-apply-view .meta { display:flex; flex-wrap:wrap; gap:20px 36px; margin-bottom:24px; }
+    #release-apply-view .meta span { display:block; margin-bottom:6px; }
+    #release-apply-view details { margin-top:24px; }
+    #release-apply-view details .row { margin-top:16px; }
+    #release-apply-view progress { width:100%; margin:12px 0; }
+    #release-apply-view li { margin:8px 0; }
+    #release-apply-view .note { font-size:12px; margin-top:8px; }
+
+    #release-apply-view { position:relative; }
+    #release-apply-view .load-first { background:#397a28; color:#fff; border-color:#397a28; }
+    #release-apply-view .release-scroll { max-height:260px; overflow:auto; border:1px solid light-dark(#aaa,#666); margin:16px 0; }
+    #release-apply-view .releases { width:100%; border-collapse:separate; border-spacing:0; text-align:left; }
+    #release-apply-view .releases th { position:sticky; top:0; z-index:1; background:light-dark(#f5f5f5,#292929); }
+    #release-apply-view .releases th, #release-apply-view .releases td { padding:10px 12px; border-bottom:1px solid light-dark(#ddd,#444); white-space:nowrap; }
+    #release-apply-view .releases tr.chosen { background:light-dark(#e8eee5,#293426); }
+    #release-apply-view .releases input { width:18px; height:18px; }
+    #release-apply-view .stage-table { width:320px; max-width:100%; border-collapse:collapse; }
+    #release-apply-view .stage-table th { font-weight:400; text-align:left; padding:8px 12px 8px 0; }
+    #release-apply-view .stage-table td { width:40px; text-align:center; }
+    #release-apply-view .state-icon { display:inline-flex; width:20px; height:20px; align-items:center; justify-content:center; vertical-align:middle; box-sizing:border-box; }
+    #release-apply-view .pending { width:14px; height:14px; border-radius:50%; background:#fff; border:1px solid #888; }
+    #release-apply-view .done { border-radius:50%; background:#397a28; color:#fff; font-weight:700; }
+    #release-apply-view .spinner { border:2px solid light-dark(#ddd,#555); border-top-color:currentColor; border-radius:50%; animation:release-spin .8s linear infinite; }
+    #release-apply-view .load-overlay { position:absolute; inset:0; z-index:5; display:flex; align-items:flex-start; justify-content:center; padding-top:180px; background:light-dark(#ffffffd9,#181818d9); }
+    #release-apply-view .load-overlay[hidden] { display:none; }
+    #release-apply-view .load-message { display:flex; align-items:center; gap:12px; padding:20px; background:light-dark(#fff,#222); border:1px solid light-dark(#aaa,#666); }
+    @keyframes release-spin { to { transform:rotate(360deg); } }
+    @media (prefers-reduced-motion:reduce) { #release-apply-view .spinner { animation:none; border-style:dotted; } }
+  </style>
+  <!-- Full-page workspace; shared header/sidebar intentionally hidden. Auto Apply is the proposed V4 interaction, not implemented backend behavior. -->
+  <div id="workspace-controls">
+  <h2>Update Management</h2>
+  <div>Server: <strong>Stopped</strong></div>
+  <p>Installed: Rust <span id="installed-rust">26139947</span> · Oxide <span id="installed-oxide">2.0.7839</span> · <span id="installed-release">No release applied</span></p>
+  <nav class="row" aria-label="Update sections">
+    <button disabled>Manual Update</button>
+    <button class="selected" aria-current="page">Release Apply</button>
+    <button class="secondary" disabled>Direct Update</button>
+  </nav>
+  <h3>Release Apply</h3>
+  <div class="row"><strong>Published Releases</strong><button id="release-refresh" class="load-first">Загрузить список</button></div>
+  <div class="release-scroll" role="region" aria-label="Published releases" tabindex="0">
+    <table class="releases">
+      <thead><tr><th scope="col">Выбор</th><th scope="col">Release</th><th scope="col">Rust Build</th><th scope="col">Oxide Version</th><th scope="col">Compatibility</th><th scope="col">Release Date</th></tr></thead>
+      <tbody id="release-rows"><tr><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody>
+    </table>
+  </div>
+  <p id="list-status" role="status">Список ещё не загружен.</p>
+  <button id="release-apply" disabled>Apply Release</button>
+  <p class="note">Prototype V4 · Примерные данные и пустые релизы-заглушки · Установка имитируется</p>
+  <section id="release-progress" hidden aria-live="polite">
+    <h3 id="release-status">Applying Release…</h3>
+    <progress id="release-meter" value="0" max="5" aria-label="Release progress"></progress>
+    <table class="stage-table" aria-label="Apply stages"><tbody id="release-stages"></tbody></table>
+  </section>
+  <details id="release-advanced">
+    <summary>Advanced / Step-by-step</summary>
+    <div class="row"><button data-step="0" disabled>Download</button><button data-step="1" disabled>Extract</button><button data-step="2" disabled>Apply Rust</button><button data-step="3" disabled>Apply Oxide</button></div>
+  </details>
+  <details><summary>Operation Details / Errors</summary><p id="release-log">No active operation.</p></details>
+  </div>
+  <div id="load-overlay" class="load-overlay" hidden>
+    <div class="load-message" role="status" aria-live="polite"><span class="state-icon spinner" aria-hidden="true"></span>Загрузка релизов…</div>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById('release-apply-view');
+      const controlsRoot = root.querySelector('#workspace-controls');
+      const apply = root.querySelector('#release-apply');
+      const refresh = root.querySelector('#release-refresh');
+      const rows = root.querySelector('#release-rows');
+      const overlay = root.querySelector('#load-overlay');
+      const log = root.querySelector('#release-log');
+      const manual = [...root.querySelectorAll('[data-step]')];
+      const steps = ['Download Rust', 'Extract Rust', 'Apply Rust', 'Apply Oxide', 'Verify installation'];
+      const releases = Array.from({length:16}, (_,i) => ({
+        id: 'demo-' + i,
+        name: i === 0 ? 'rust-26139947-oxide-2.0.7839' : 'Release placeholder ' + String(i+1).padStart(2,'0'),
+        rust: i === 0 ? '26139947' : '—',
+        oxide: i === 0 ? '2.0.7839' : '—',
+        compatibility:'Unknown', date:'Unknown'
+      }));
+      let selected = null, loaded = false, loading = false, busy = false, completed = 0, active = -1;
+      // Demo only; no API or real installation. Backend owns actual readiness,
+      // errors and installed state. A successful re-apply invalidates prior Manual
+      // progress even for the same release; failed Apply does not imply reset.
+      function controls() {
+        apply.disabled = loading || busy || !selected;
+        refresh.disabled = loading || busy;
+        manual.forEach((button,i) => button.disabled = loading || busy || !selected || i !== completed);
+        rows.querySelectorAll('input').forEach(input => input.disabled = loading || busy);
+      }
+      function fillRows() {
+        rows.replaceChildren(...releases.map(release => {
+          const row = document.createElement('tr');
+          row.classList.toggle('chosen', selected === release);
+          const choiceCell = document.createElement('td');
+          const choice = document.createElement('input');
+          choice.type = 'radio'; choice.name = 'release'; choice.value = release.id;
+          choice.checked = selected === release;
+          choice.setAttribute('aria-label', 'Select ' + release.name);
+          choiceCell.append(choice); row.append(choiceCell);
+          [release.name, release.rust, release.oxide, release.compatibility, release.date].forEach(value => {
+            const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
+          });
+          function select() {
+            if (busy || loading || selected === release) return;
+            selected = release; completed = 0; active = -1;
+            root.querySelector('#release-progress').hidden = true;
+            apply.textContent = 'Apply Release';
+            rows.querySelectorAll('tr').forEach(item => item.classList.remove('chosen'));
+            row.classList.add('chosen'); choice.checked = true;
+            log.textContent = 'Selected: ' + release.name + '. Installed state unchanged.';
+            controls();
+          }
+          row.addEventListener('click', select);
+          choice.addEventListener('change', select);
+          return row;
+        }));
+      }
+      function render() {
+        root.querySelector('#release-progress').hidden = false;
+        root.querySelector('#release-meter').value = completed;
+        root.querySelector('#release-status').textContent = completed === 5 ? 'Release applied — demo' : busy ? 'Applying Release — demo' : 'Ready for next step — demo';
+        root.querySelector('#release-stages').replaceChildren(...steps.map((label,i) => {
+          const row = document.createElement('tr');
+          const name = document.createElement('th'); name.scope = 'row'; name.textContent = label;
+          const state = document.createElement('td');
+          const icon = document.createElement('span');
+          const kind = i < completed ? 'done' : i === active ? 'spinner' : 'pending';
+          icon.className = 'state-icon ' + kind;
+          icon.setAttribute('role','img');
+          icon.setAttribute('aria-label', kind === 'done' ? 'Done' : kind === 'spinner' ? 'In progress' : 'Not started');
+          if (kind === 'done') icon.textContent = '✓';
+          state.append(icon); row.append(name,state); return row;
+        }));
+        controls();
+      }
+      function runStage(index, auto) {
+        busy = true; active = index;
+        log.textContent = steps[index] + '… (simulation)';
+        render();
+        setTimeout(() => {
+          completed = index + 1;
+          if (completed === 5) {
+            busy = false; active = -1;
+            root.querySelector('#installed-rust').textContent = selected.rust;
+            root.querySelector('#installed-oxide').textContent = selected.oxide;
+            root.querySelector('#installed-release').textContent = selected.name + ' (demo)';
+            log.textContent = 'Demo complete. No server files changed.';
+            apply.textContent = 'Apply Release again'; render(); return;
+          }
+          if (auto || completed === 4) { runStage(completed,auto); return; }
+          busy = false; active = -1; log.textContent = steps[index] + ' completed (simulation).'; render();
+        },1100);
+      }
+      apply.addEventListener('click', () => {
+        if (busy || loading || !selected) return;
+        completed = 0; runStage(0,true);
+      });
+      manual.forEach((button,i) => button.addEventListener('click', () => {
+        if (!loading && !busy && selected && completed === i) runStage(i,false);
+      }));
+      refresh.addEventListener('click', async () => {
+        if (loading || busy) return;
+        const returnFocus = document.activeElement;
+        loading = true; controls(); controlsRoot.inert = true;
+        root.setAttribute('aria-busy','true'); overlay.hidden = false;
+        try {
+          await new Promise(resolve => setTimeout(resolve,1600));
+          fillRows(); loaded = true;
+          refresh.classList.remove('load-first');
+          root.querySelector('#list-status').textContent = 'Загружено: ' + releases.length + ' · демонстрационные записи';
+          log.textContent = 'Release list loaded locally. No API request.';
+        } catch (error) {
+          root.querySelector('#list-status').textContent = 'Ошибка загрузки: ' + error.message + '. Нажмите «Загрузить список», чтобы повторить.';
+        } finally {
+          loading = false; controlsRoot.inert = false; overlay.hidden = true;
+          root.removeAttribute('aria-busy'); controls();
+          if (returnFocus instanceof HTMLElement) returnFocus.focus();
+        }
+      });
+      controls();
+    })();
+  </script>
+</div>
+</body>
+</html>

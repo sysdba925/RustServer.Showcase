@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# Quick reference for installed SSH/TUI tools.
+set -Eeuo pipefail
+
+# Validate input, prepare terminal colors, and display the tool reference.
+Main() {
+    ValidateInput "$@"
+    InitializeColors
+    ShowTools
+}
+
+# Reject arguments and require the installed terminal tools catalog.
+ValidateInput() {
+    if (( $# > 0 )); then
+        printf 'Использование: tools\n' >&2
+        return 2
+    fi
+
+    catalog=/usr/local/share/rustserver/terminal-tools.tsv
+    if [[ ! -r "$catalog" ]]; then
+        printf 'Каталог терминальных программ недоступен.\n' >&2
+        return 1
+    fi
+}
+
+# Enable ANSI colors only when standard output supports them.
+InitializeColors() {
+    cyan=''
+    green=''
+    reset=''
+    group_colors=('' '' '' '' '')
+
+    if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-dumb}" != dumb ]]; then
+        cyan=$'\033[1;36m'
+        green=$'\033[1;32m'
+        reset=$'\033[0m'
+        group_colors=(
+            $'\033[1;36m' $'\033[1;33m' $'\033[1;35m'
+            $'\033[1;34m' $'\033[1;31m'
+        )
+    fi
+}
+
+# Recognize installed commands, including batcat and user-local Posting.
+IsToolInstalled() {
+    local tool_command="$1" tool_executable="$2"
+
+    if [[ "$tool_command" == bat ]] && ! command -v bat >/dev/null 2>&1; then
+        tool_executable=batcat
+    fi
+
+    if command -v "$tool_command" >/dev/null 2>&1 ||
+       command -v "$tool_executable" >/dev/null 2>&1; then
+        return 0
+    fi
+
+    if [[ "$tool_command" == posting && -x "${HOME:-}/.local/bin/posting" ]]; then
+        return 0
+    fi
+
+    return 1
+}
+
+# Print an installed tool and show its group heading when the group changes.
+ShowToolItem() {
+    local group="$1" cmd="$2" description="$3" detected="$4" color="$5"
+
+    if ! IsToolInstalled "$cmd" "$detected"; then
+        return 0
+    fi
+
+    if [[ "$group" != "$current_group" ]]; then
+        printf '\n%s%s%s\n' "$color" "$group" "$reset"
+        current_group="$group"
+    fi
+
+    printf '  %s%-15s%s %s\n' "$green" "$cmd" "$reset" "$description"
+    found=1
+}
+
+# Read catalog rows in order and display available commands by group.
+ShowTools() {
+    local line group cmd detected method source amd64 arm64 description
+    local line_number=0 catalog_group='' group_number=-1
+    local current_group='' found=0
+
+    printf '%sКОНСОЛЬНЫЕ ИНСТРУМЕНТЫ%s\n' "$cyan" "$reset"
+    while IFS= read -r line || [[ -n "$line" ]]; do
+        if (( line_number == 0 )); then
+            [[ "$line" == $'group\tcommand\texecutable\tmethod\tsource\tamd64\tarm64\tdescription' ]] || {
+                printf 'Неверный каталог терминальных программ.\n' >&2
+                return 1
+            }
+            line_number=1
+            continue
+        fi
+
+        IFS=$'\037' read -r group cmd detected method source amd64 arm64 description \
+            <<< "${line//$'\t'/$'\037'}"
+        if [[ "$group" != "$catalog_group" ]]; then
+            group_number=$((group_number + 1))
+            catalog_group="$group"
+        fi
+
+        ShowToolItem "$group" "$cmd" "$description" "$detected" \
+            "${group_colors[$((group_number % ${#group_colors[@]}))]}"
+    done < "$catalog"
+
+    if (( ! found )); then
+        printf '\nНи одного инструмента из списка пока не найдено.\n'
+    fi
+}
+
+Main "$@"

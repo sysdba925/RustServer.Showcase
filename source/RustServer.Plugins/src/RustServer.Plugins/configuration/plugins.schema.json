@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "formats": [
+    "env"
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "envSyntax": "KEY=VALUE; blank lines and full-line # or ; comments; plain values without whitespace, or single/double-quoted entire values; no escapes, multiline values, shell expansion or inline comments. Compatible with this subset of systemd EnvironmentFile.",
+  "properties": {
+    "RUSTSERVER_AUTH_URL": {
+      "type": "string",
+      "description": "Shared Auth service endpoint; not used directly by Plugins.",
+      "secret": false
+    },
+    "RUSTSERVER_CONTROL_URL": {
+      "type": "string",
+      "description": "Required Control HTTP(S) endpoint consumed by Plugins.",
+      "secret": false,
+      "minLength": 1
+    },
+    "RUSTSERVER_VERSIONS_URL": {
+      "type": "string",
+      "description": "Shared Versions service endpoint; not used directly by Plugins.",
+      "secret": false
+    },
+    "RUSTSERVER_PLUGINS_URL": {
+      "type": "string",
+      "description": "Required Plugins HTTP(S) advertised URL.",
+      "secret": false,
+      "minLength": 1
+    },
+    "RUSTSERVER_SNAPSHOTS_URL": {
+      "type": "string",
+      "description": "Shared Snapshots service endpoint; not used directly by Plugins.",
+      "secret": false
+    },
+    "RUSTSERVER_WEB_URL": {
+      "type": "string",
+      "description": "Shared Web service endpoint; not used directly by Plugins.",
+      "secret": false
+    },
+    "RUSTSERVER_RCON_URL": {
+      "type": "string",
+      "description": "Shared WebRCON endpoint; not used directly by Plugins.",
+      "secret": false
+    },
+    "RUSTSERVER_RCON_GRPC_URL": {
+      "type": "string",
+      "description": "Shared RCON gRPC endpoint; Plugins uses its documentation/HTTP endpoint instead.",
+      "secret": false
+    },
+    "RUSTSERVER_RCON_GRPC_DOCUMENTATION_URL": {
+      "type": "string",
+      "description": "Optional RCON HTTP documentation/JSON-transcoding endpoint used by Plugins.",
+      "secret": false,
+      "minLength": 1,
+      "default": "http://127.0.0.1:50052"
+    },
+    "RUSTSERVER_CONTROL_BIND_HOST": {
+      "type": "string",
+      "description": "Shared Control bind interface; not used directly by Plugins.",
+      "secret": false
+    },
+    "RUSTSERVER_VERSIONS_BIND_HOST": {
+      "type": "string",
+      "description": "Shared Versions bind interface; not used directly by Plugins.",
+      "secret": false
+    },
+    "RUSTSERVER_PLUGINS_BIND_HOST": {
+      "type": "string",
+      "description": "Required canonical IPv4 interface used to bind Plugins.",
+      "secret": false,
+      "minLength": 1
+    },
+    "RUSTSERVER_SNAPSHOTS_BIND_HOST": {
+      "type": "string",
+      "description": "Shared Snapshots bind interface; not used directly by Plugins.",
+      "secret": false
+    },
+    "RUSTSERVER_WEB_BIND_HOST": {
+      "type": "string",
+      "description": "Shared Web bind interface; not used directly by Plugins.",
+      "secret": false
+    }
+  },
+  "required": [
+    "RUSTSERVER_CONTROL_URL",
+    "RUSTSERVER_PLUGINS_URL",
+    "RUSTSERVER_PLUGINS_BIND_HOST"
+  ]
+}

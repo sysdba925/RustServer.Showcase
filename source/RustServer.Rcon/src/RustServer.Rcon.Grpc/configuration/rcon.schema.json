@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "formats": [
+    "env"
+  ],
+  "syntax": {
+    "encoding": "UTF-8",
+    "assignment": "KEY=VALUE",
+    "comments": "Blank lines and lines starting with # are ignored.",
+    "values": "Unquoted, single-line uppercase KEY=VALUE entries as in the platform topology."
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^RUSTSERVER_[A-Z0-9_]+$": {
+      "type": "string",
+      "description": "Other platform topology keys are accepted but not interpreted by RCON."
+    }
+  },
+  "properties": {
+    "RUSTSERVER_RCON_URL": {
+      "type": "string",
+      "required": true,
+      "description": "Absolute ws URL without userinfo, path, query or fragment; validated by RconGrpcConfiguration."
+    },
+    "RUSTSERVER_RCON_GRPC_URL": {
+      "type": "string",
+      "required": true,
+      "description": "Loopback HTTP endpoint for gRPC; validated by RconGrpcConfiguration."
+    },
+    "RUSTSERVER_RCON_GRPC_DOCUMENTATION_URL": {
+      "type": "string",
+      "required": true,
+      "description": "Distinct loopback HTTP endpoint for Swagger/OpenAPI; validated by RconGrpcConfiguration."
+    }
+  },
+  "required": [
+    "RUSTSERVER_RCON_URL",
+    "RUSTSERVER_RCON_GRPC_URL",
+    "RUSTSERVER_RCON_GRPC_DOCUMENTATION_URL"
+  ],
+  "externalSecrets": [
+    {
+      "name": "RustServerRcon__Password",
+      "type": "string",
+      "required": true,
+      "default": null,
+      "secret": true,
+      "source": "Existing systemd LoadCredential rcon-password; supplied to the process, not stored in topology.env."
+    }
+  ]
+}

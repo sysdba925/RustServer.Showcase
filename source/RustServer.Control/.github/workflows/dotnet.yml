@@ -1,0 +1,103 @@
+name: .NET build and test
+on:
+  push:
+    branches: [develop]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      # Canonical RCON proto blob 3e28059986bf6d3106141fb782e22cd7729ac0f1.
+      # The private sibling repository is not accessible with GITHUB_TOKEN.
+      - name: Prepare pinned RCON protocol for isolated compilation
+        shell: bash
+        run: |
+          mkdir -p ../RustServer.Rcon/src/RustServer.Rcon.Grpc/Protos
+          cat > ../RustServer.Rcon/src/RustServer.Rcon.Grpc/Protos/rcon.proto <<'END_RCON_PROTO'
+          syntax = "proto3";
+          
+          option csharp_namespace = "RustServer.Rcon.Grpc";
+          
+          package rustserver.rcon.v1;
+          
+          import "google/api/annotations.proto";
+          
+          // Provides internal access to Rust WebRCON operations.
+          service RconService {
+            // Executes a command through Rust WebRCON.
+            rpc ExecuteCommand(ExecuteCommandRequest) returns (ExecuteCommandResponse) {
+              option (google.api.http) = {
+                post: "/v1/rcon:execute"
+                body: "*"
+              };
+            }
+          
+            // Returns the Rust WebRCON connection status.
+            rpc GetConnectionStatus(GetConnectionStatusRequest) returns (GetConnectionStatusResponse) {
+              option (google.api.http) = {
+                get: "/v1/rcon/connection-status"
+              };
+            }
+          }
+          
+          // Command submitted for execution through Rust WebRCON.
+          message ExecuteCommandRequest {
+            // The Rust console command to execute.
+            string command = 1;
+          }
+          
+          // Response returned after executing a Rust console command.
+          message ExecuteCommandResponse {
+            // The Rust console command response.
+            string response = 1;
+          }
+          
+          // Request to inspect the Rust WebRCON connection status.
+          message GetConnectionStatusRequest {
+          }
+          
+          // Rust WebRCON connection status.
+          message GetConnectionStatusResponse {
+            // The current connection state.
+            ConnectionState state = 1;
+          
+            // Optional state detail intended for operators.
+            string detail = 2;
+          }
+          
+          // Possible Rust WebRCON connection states.
+          enum ConnectionState {
+            CONNECTION_STATE_UNSPECIFIED = 0;
+            CONNECTION_STATE_CONNECTED = 1;
+            CONNECTION_STATE_DISCONNECTED = 2;
+          }
+          END_RCON_PROTO
+      - run: dotnet build RustServer.Control.sln --configuration Release
+      - name: Verify Launcher Linux x64 release compilation
+        run: dotnet build src/RustServer.Control.Launcher/RustServer.Control.Launcher.csproj --configuration Release --runtime linux-x64
+      - name: Focused PrepareRust tests
+        run: dotnet test tests/RustServer.Control.Tests --configuration Release --no-build --filter FullyQualifiedName~PrepareRustExecutionTests
+        if: runner.os == 'Linux'
+      - name: Focused ApplyRust tests
+        run: dotnet test tests/RustServer.Control.Tests --configuration Release --no-build --filter FullyQualifiedName~ApplyRustExecutionTests
+        if: runner.os == 'Linux'
+      - name: Focused ApplyOxide tests
+        run: dotnet test tests/RustServer.Control.Tests --configuration Release --no-build --filter FullyQualifiedName~ApplyOxideExecutionTests
+        if: runner.os == 'Linux'
+      - name: Focused PublishRelease tests
+        run: dotnet test tests/RustServer.Control.Tests --configuration Release --no-build --filter FullyQualifiedName~PublishReleaseExecutionTests
+        if: runner.os == 'Linux'
+      - run: dotnet test tests/RustServer.Control.Tests --configuration Release --no-build
+        if: always() && runner.os == 'Linux'
+      - name: Verify generated OpenAPI contracts
+        run: dotnet run --project tools/RustServer.Control.ApiContractGenerator -- --verify
+        if: always() && runner.os == 'Linux'
+

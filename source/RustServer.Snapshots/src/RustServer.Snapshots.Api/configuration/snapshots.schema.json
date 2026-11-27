@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "formats": [
+    "env"
+  ],
+  "syntax": {
+    "encoding": "UTF-8",
+    "assignment": "KEY=VALUE",
+    "comments": "Empty lines and lines beginning with # are ignored.",
+    "values": "Unquoted, single-line uppercase keys; whitespace around values is trimmed. File contents are data, never shell code."
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^RUSTSERVER_[A-Z0-9_]+$": {
+      "type": "string",
+      "description": "Other RustServer platform topology fields are accepted but not interpreted by Snapshots."
+    }
+  },
+  "properties": {
+    "RUSTSERVER_SNAPSHOTS_URL": {
+      "type": "string",
+      "required": true,
+      "configurationKey": "RUSTSERVER_SNAPSHOTS_URL",
+      "constraints": "Absolute HTTP or HTTPS URL with no credentials, path, query or fragment."
+    },
+    "RUSTSERVER_SNAPSHOTS_BIND_HOST": {
+      "type": "string",
+      "required": true,
+      "configurationKey": "RUSTSERVER_SNAPSHOTS_BIND_HOST",
+      "constraints": "Canonical IPv4 bind address."
+    },
+    "RUSTSERVER_CONTROL_URL": {
+      "type": "string",
+      "required": true,
+      "configurationKey": "RUSTSERVER_CONTROL_URL",
+      "constraints": "Absolute HTTP or HTTPS URL with no credentials, path, query or fragment."
+    },
+    "SNAPSHOTS__SERVERIDENTITYPATH": {
+      "type": "string",
+      "required": true,
+      "configurationKey": "Snapshots:ServerIdentityPath",
+      "constraints": "Absolute path to server/<identity> directory. Required paths must be distinct, non-overlapping, and source directories must exist."
+    },
+    "SNAPSHOTS__OXIDEDATAPATH": {
+      "type": "string",
+      "required": true,
+      "configurationKey": "Snapshots:OxideDataPath",
+      "constraints": "Absolute path to oxide/data directory. Required paths must be distinct, non-overlapping, and source directories must exist."
+    },
+    "SNAPSHOTS__OXIDECONFIGPATH": {
+      "type": "string",
+      "required": true,
+      "configurationKey": "Snapshots:OxideConfigPath",
+      "constraints": "Absolute path to oxide/config directory. Required paths must be distinct, non-overlapping, and source directories must exist."
+    },
+    "SNAPSHOTS__OXIDEPLUGINSPATH": {
+      "type": "string",
+      "required": true,
+      "configurationKey": "Snapshots:OxidePluginsPath",
+      "constraints": "Absolute path to oxide/plugins directory. Required paths must be distinct, non-overlapping, and source directories must exist."
+    },
+    "SNAPSHOTS__OXIDELANGPATH": {
+      "type": "string",
+      "required": true,
+      "configurationKey": "Snapshots:OxideLangPath",
+      "constraints": "Absolute path to oxide/lang directory. Required paths must be distinct, non-overlapping, and source directories must exist."
+    },
+    "SNAPSHOTS__STORAGEPATH": {
+      "type": "string",
+      "required": true,
+      "configurationKey": "Snapshots:StoragePath",
+      "constraints": "Absolute snapshot storage path, distinct from and non-overlapping with every source path. The directory is created by snapshot operations if absent, not by CLI validation."
+    },
+    "SNAPSHOTS__RETENTIONCOUNT": {
+      "type": "integer",
+      "required": false,
+      "configurationKey": "Snapshots:RetentionCount",
+      "default": 10,
+      "constraints": "At least 1."
+    },
+    "SNAPSHOTS__MINIMUMFREESPACEBYTES": {
+      "type": "integer",
+      "required": false,
+      "configurationKey": "Snapshots:MinimumFreeSpaceBytes",
+      "default": 536870912,
+      "constraints": "Non-negative byte count."
+    },
+    "RUSTSERVERCONTROLAPI__TIMEOUT": {
+      "type": "string",
+      "required": false,
+      "configurationKey": "RustServerControlApi:Timeout",
+      "default": "00:00:05",
+      "constraints": "TimeSpan greater than zero."
+    }
+  },
+  "required": [
+    "RUSTSERVER_SNAPSHOTS_URL",
+    "RUSTSERVER_SNAPSHOTS_BIND_HOST",
+    "RUSTSERVER_CONTROL_URL",
+    "SNAPSHOTS__SERVERIDENTITYPATH",
+    "SNAPSHOTS__OXIDEDATAPATH",
+    "SNAPSHOTS__OXIDECONFIGPATH",
+    "SNAPSHOTS__OXIDEPLUGINSPATH",
+    "SNAPSHOTS__OXIDELANGPATH",
+    "SNAPSHOTS__STORAGEPATH"
+  ]
+}

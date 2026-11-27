@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manual Update — Prototype V3</title>
+</head>
+<body>
+<header>
+  <h1>Update Management</h1>
+  <button type="button" id="exit-workspace">Exit Update Management</button>
+  <p id="exit-note" hidden>Exit / resume behavior is pending design. No draft has been discarded.</p>
+  <p>Manual Update · Prototype V3 · Visual layout only</p>
+  <p>Server: <strong id="server-state">Stopped</strong></p>
+  <p>Installed: Rust <span id="installed-rust">26139947</span> · Oxide <span id="installed-oxide">2.0.7839</span> · <span id="installed-release">rust-26139947-oxide-2.0.7839 (not yet checked)</span></p>
+<nav aria-label="Update mode">
+    <p>UPDATE MODE</p>
+    <button type="button" aria-current="page">Manual Update</button>
+    <a href="../release-apply/prototype-v6.html">Release Apply</a>
+    <button type="button" disabled>Direct Update</button>
+  </nav>
+</header>
+<main>
+  <h2>Manual Update</h2>
+  <nav aria-label="Manual Update stages">
+    <button type="button" data-stage="0" aria-current="step">1. Source <span>🔵 Next</span></button>
+    <button type="button" data-stage="1">2. Update Rust <span>⬜ Pending</span></button>
+    <button type="button" data-stage="2">3. Apply Rust <span>⬜ Pending</span></button>
+    <button type="button" data-stage="3">4. Oxide <span>⬜ Pending</span></button>
+    <button type="button" data-stage="4">5. Create Release <span>⬜ Pending</span></button>
+  </nav>
+
+  <section data-panel="0" aria-labelledby="source-title">
+    <h3 id="source-title">Source</h3>
+    <dl>
+      <dt>Source Release</dt><dd id="source-release">Unconfirmed — Check State required</dd>
+      <dt>Rust Build ID</dt><dd>26139947</dd>
+      <dt>Current Archive</dt><dd id="source-archive">Not checked</dd>
+    </dl>
+    <button type="button" data-operation="check">Check State</button>
+    <p id="source-note">A Build ID alone does not establish a published Release. Check State must confirm the published Rust/Oxide pair and its clean archive.</p>
+    <a href="../release-apply/prototype-v6.html">Open Release Apply</a>
+    <p data-status role="status">Not checked</p>
+    <button type="button" data-open="1">Next: Update Rust →</button>
+  </section>
+
+  <section data-panel="1" aria-labelledby="update-title" hidden>
+    <h3 id="update-title">Update Rust</h3>
+    <dl>
+      <dt>Source Rust Build ID</dt><dd>26139947</dd>
+      <dt>Prepared Rust Build ID</dt><dd data-build>Not prepared</dd>
+      <dt>Rust Workspace</dt><dd id="workspace">Not prepared</dd>
+      <dt>Draft Archive</dt><dd id="draft-archive">Not prepared</dd>
+    </dl>
+    <fieldset id="rust-path"><legend>Rust preparation path</legend>
+      <label><input type="radio" name="rust-path" value="update" checked> Update Rust with SteamCMD</label>
+      <label><input type="radio" name="rust-path" value="reuse"> Keep current Rust — change Oxide only</label>
+    </fieldset>
+    <p id="path-note">SteamCMD updates a clean Workspace; a new Rust Draft archive is created before Apply Rust.</p>
+    <button type="button" data-operation="prepare" disabled>Update Rust</button>
+    <section data-progress hidden><p data-phase>SteamCMD Update</p><progress aria-label="Rust preparation progress"></progress></section>
+    <p data-status role="status">Not started</p>
+    <button type="button" data-open="0">← Source</button>
+    <button type="button" data-open="2">Next: Apply Rust →</button>
+  </section>
+
+  <section data-panel="2" aria-labelledby="apply-title" hidden>
+    <h3 id="apply-title">Apply Rust</h3>
+    <dl>
+      <dt>Prepared Rust Build ID</dt><dd data-build>Not prepared</dd>
+      <dt>Source</dt><dd id="apply-source">Prepared Rust Workspace</dd>
+      <dt>Target</dt><dd>Runtime</dd>
+    </dl>
+    <p id="apply-note">Apply the prepared Workspace after the server confirms a safe stopped state.</p>
+    <button type="button" data-operation="apply" disabled>Apply Rust</button>
+    <section data-progress hidden><p data-phase>Apply Rust files</p><progress aria-label="Apply Rust progress"></progress></section>
+    <p data-status role="status">Not started</p>
+    <button type="button" data-open="1">← Update Rust</button>
+    <button type="button" data-open="3">Next: Oxide →</button>
+  </section>
+
+  <section data-panel="3" aria-labelledby="oxide-title" hidden>
+    <h3 id="oxide-title">Oxide</h3>
+    <p>Rust Build ID: <span data-build>Not prepared</span></p>
+    <button id="load-versions" type="button" disabled>Load Versions</button>
+    <table id="oxide-versions" hidden>
+      <caption>Oxide versions — example display</caption>
+      <thead><tr><th scope="col">Select</th><th scope="col">Version</th><th scope="col">Release date</th><th scope="col">Compatibility</th></tr></thead>
+      <tbody>
+        <tr><td><input type="radio" name="oxide" aria-label="Select Oxide 2.0.7840" checked></td><td>2.0.7840</td><td>2026-10-29</td><td>Compatible</td></tr>
+        <tr><td><input type="radio" name="oxide" aria-label="Select Oxide 2.0.7839"></td><td>2.0.7839</td><td>Unknown</td><td>Unknown</td></tr>
+      </tbody>
+    </table>
+    <p>Oxide Draft Archive: <span id="oxide-archive">Not prepared</span></p>
+    <button type="button" data-operation="oxide" disabled>Apply Oxide</button>
+    <p data-progress hidden>⏳ Applying Oxide… Awaiting server response.</p>
+    <p data-status role="status">Not started</p>
+    <button type="button" data-open="2">← Apply Rust</button>
+    <button type="button" data-open="4">Next: Create Release →</button>
+  </section>
+
+  <section data-panel="4" aria-labelledby="publish-title" hidden>
+    <h3 id="publish-title">Create Release</h3>
+    <dl>
+      <dt>Rust Build ID</dt><dd data-build>Not prepared</dd>
+      <dt>Oxide version</dt><dd id="pair-oxide">Not applied</dd>
+      <dt>Release assets</dt><dd>rust.zip · oxide.zip · manifest.json</dd>
+    </dl>
+    <p id="publish-readiness">Unavailable — awaiting server confirmation of the applied pair, clean archives and metadata.</p>
+    <button type="button" data-operation="publish" disabled>Create Release</button>
+    <section data-progress hidden><p data-phase>Validate pair and assets</p><progress aria-label="Publication progress"></progress>
+      <ol><li>Validate pair and assets</li><li>Prepare manifest</li><li>Create GitHub Release</li><li>Upload rust.zip, oxide.zip and manifest.json</li><li>Verify publication</li><li>Record applied Release and clean Workspaces</li></ol>
+    </section>
+    <p data-status role="status">Not started</p>
+    <button type="button" data-open="3">← Oxide</button>
+  </section>
+
+  <section aria-labelledby="operation-title">
+    <h3 id="operation-title">Operation Details / Error</h3>
+    <pre>Operation details / server log placeholder.</pre>
+    <p id="operation-message" role="status">No active operation.</p>
+    <div id="operation-error" hidden role="alert">
+      <h4>Operation failed</h4>
+      <pre>Example server response: OPERATION_FAILED
+The operation could not finish. Review server details before retrying.
+Valid completed steps and prepared archives remain available.
+Acknowledgement does not roll back Runtime files.</pre>
+      <button id="error-ok" type="button">OK</button>
+    </div>
+  </section>
+  <fieldset>
+    <legend>Server testing</legend>
+    <button id="start-server" type="button">Start Server</button>
+    <button id="stop-server" type="button">Stop Server</button>
+    <p>Testing is separate from publication. Start/Stop never marks Test Passed or confirms release readiness.</p>
+    <p>Runtime writes require backend confirmation that the server is stopped.</p>
+  </fieldset>
+</main>
+<details>
+  <summary>Prototype review controls — not part of Web UI</summary>
+  <p>No backend is connected. Operation buttons show Waiting; the controls below select example response frames, not actual validation results.</p>
+  <button type="button" id="preview-success" disabled>Show confirmed success response</button>
+  <button type="button" id="preview-phase" disabled>Show next progress phase</button>
+  <button type="button" id="preview-error" disabled>Show failure response</button>
+  <button type="button" id="preview-no-source">Show source absent</button>
+  <button type="button" id="preview-reapply">Show successful Release re-Apply / new attempt</button>
+</details>
+<script>
+// Visual storyboard only. These flags describe rendered frames, not server/domain state.
+// No API, JSON model, artifact checks, runtime operations, or automatic success timers.
+const $ = id => document.getElementById(id);
+const tabs = [...document.querySelectorAll('[data-stage]')];
+const panels = [...document.querySelectorAll('[data-panel]')];
+const buttons = [...document.querySelectorAll('[data-operation]')];
+let active = -1, selected = 0, reuse = false, running = false, phase = 0;
+const completed = new Set();
+let pairReadyFrame = false, errorAt = -1;
+function openStage(index) {
+  selected = index;
+  panels.forEach((panel, i) => { panel.hidden = i !== index; });
+  tabs.forEach((tab, i) => { if(i === index) tab.setAttribute('aria-current','step'); else tab.removeAttribute('aria-current'); });
+}
+function paint() {
+  tabs.forEach((tab,i) => {
+    tab.querySelector('span').textContent = completed.has(i) ? (reuse && (i===1 || i===2) ? '✅ Reused / Completed' : '✅ Completed') : active===i ? '⏳ Waiting' : i===0 || completed.has(i-1) ? '🔵 Next' : '⬜ Pending';
+  });
+  buttons.forEach((button,i) => {
+    button.disabled = active>=0 || errorAt>=0 || completed.has(i) || (i>0&&!completed.has(i-1)) || (i===4&&!pairReadyFrame) || (running&&(i===2||i===3)) || (reuse&&i===2);
+  });
+  $('load-versions').disabled = active>=0 || errorAt>=0 || !completed.has(2) || completed.has(3);
+  if($('oxide-versions').hidden) buttons[3].disabled=true;
+  $('rust-path').disabled = active>=0 || errorAt>=0 || completed.has(1);
+  document.querySelectorAll('input[name="oxide"]').forEach(radio => {radio.disabled=active>=0||errorAt>=0||completed.has(3);});
+  $('start-server').disabled=active>=0||running;
+  $('stop-server').disabled=active>=0||!running;
+  $('preview-success').disabled=active<0;
+  $('preview-error').disabled=active<0;
+  $('preview-phase').disabled=active<0 || ![1,4].includes(active) || (active===1&&reuse);
+  $('publish-readiness').textContent = completed.has(4) ? 'Published pair recorded as applied. Workspaces cleaned (example response).' : pairReadyFrame ? 'Server response: installed pair, clean archives and metadata are ready. Publish when you decide testing is sufficient.' : 'Unavailable — awaiting server confirmation of the applied pair, clean archives and metadata.';
+  $('server-state').textContent=running?'Running':'Stopped';
+  if(running) $('apply-note').textContent='Runtime write blocked: server is running. Backend must reject this operation.';
+  else $('apply-note').textContent=reuse?'Rust is unchanged. No SteamCMD and no Apply Rust copy are needed; the existing clean archive is reused.':'Apply the prepared Workspace after the server confirms a safe stopped state.';
+}
+function progressText() {
+  if(active===1) return reuse?'Confirm existing clean Rust archive':phase===0?'SteamCMD Update in clean Workspace':'Create Rust Draft Archive and metadata';
+  if(active===4) return ['Validate pair and assets','Prepare manifest','Create GitHub Release','Upload rust.zip, oxide.zip and manifest.json','Verify publication','Record applied Release and clean Workspaces'][phase];
+  return 'Awaiting server response';
+}
+function endWaiting() {
+  panels.forEach(panel=>{const p=panel.querySelector('[data-progress]');if(p)p.hidden=true;});
+}
+tabs.forEach((tab,i)=>tab.onclick=()=>openStage(i));
+document.querySelectorAll('[data-open]').forEach(button=>button.onclick=()=>openStage(Number(button.dataset.open)));
+buttons.forEach((button,i)=>button.onclick=()=>{
+  active=i;phase=0;
+  panels[i].querySelector('[data-status]').textContent='⏳ Waiting for backend confirmation';
+  const progress=panels[i].querySelector('[data-progress]');if(progress)progress.hidden=false;
+  const label=panels[i].querySelector('[data-phase]');if(label)label.textContent=progressText();
+  $('operation-message').textContent='Waiting. Use the separate prototype review controls to display a response.';
+  paint();
+});
+$('preview-phase').onclick=()=>{
+  phase=Math.min(phase+1,active===1?1:5);
+  panels[active].querySelector('[data-phase]').textContent=progressText();
+};
+$('preview-success').onclick=()=>{
+  if(active<0)return;
+  const i=active;
+  completed.add(i);panels[i].querySelector('[data-status]').textContent='✅ Completed — confirmed response (preview)';
+  if(i===0){$('source-release').textContent='rust-26139947-oxide-2.0.7839 — published pair confirmed';$('source-archive').textContent='Existing clean rust.zip — confirmed';$('installed-release').textContent='rust-26139947-oxide-2.0.7839';$('source-note').textContent='Published Rust/Oxide pair and clean source archive confirmed by example server response.';}
+  if(i===1){
+    document.querySelectorAll('[data-build]').forEach(el=>el.textContent=reuse?'26139947 — unchanged':'26150001');
+    $('workspace').textContent=reuse?'Not required — Rust was not updated':'Prepared Workspace retained for Apply Rust';
+    $('draft-archive').textContent=reuse?'Existing clean rust.zip reused; no new Rust Draft':'New clean rust.zip Draft — archive and metadata ready';
+    $('apply-source').textContent=reuse?'Existing applied Rust and clean source archive':'Prepared Rust Workspace';
+    if(reuse){completed.add(2);panels[2].querySelector('[data-status]').textContent='✅ Reused — no Rust update or runtime copy';}
+  }
+  if(i===2){$('installed-rust').textContent='26150001';$('installed-oxide').textContent='Not confirmed';$('installed-release').textContent='No release applied';}
+  if(i===3){
+    const version=document.querySelector('input[name="oxide"]:checked').closest('tr').children[1].textContent;
+    $('pair-oxide').textContent=version;$('installed-oxide').textContent=version;$('installed-release').textContent='No release applied';$('oxide-archive').textContent='oxide.zip — ready';pairReadyFrame=true;
+  }
+  if(i===4){$('installed-release').textContent='Published pair (example)';$('workspace').textContent='Cleaned after publication verification';}
+  endWaiting();active=-1;$('operation-message').textContent='Confirmed success response shown. Open the next stage when ready.';paint();
+};
+$('preview-error').onclick=()=>{
+  if(active<0)return;
+  errorAt=active;panels[active].querySelector('[data-status]').textContent='❌ Failed — acknowledge with OK';active=-1;endWaiting();$('operation-error').hidden=false;$('operation-message').textContent='Failure response shown. Earlier completed stages are retained.';paint();
+};
+$('error-ok').onclick=()=>{
+  if(errorAt>=0)panels[errorAt].querySelector('[data-status]').textContent='Ready to retry — previous valid work retained';
+  errorAt=-1;$('operation-error').hidden=true;$('operation-message').textContent='Acknowledged. No runtime rollback is implied.';paint();
+};
+document.querySelectorAll('input[name="rust-path"]').forEach(radio=>radio.onchange=()=>{
+  reuse=radio.value==='reuse';
+  buttons[1].textContent=reuse?'Confirm existing Rust archive':'Update Rust';
+  $('path-note').textContent=reuse?'Rust stays at Build ID 26139947. SteamCMD is not run; the existing clean Rust archive is reused.':'SteamCMD updates a clean Workspace; a new Rust Draft archive is created before Apply Rust.';
+  paint();
+});
+$('load-versions').onclick=()=>{$('oxide-versions').hidden=false;$('load-versions').textContent='Refresh';paint();};
+$('start-server').onclick=()=>{running=true;paint();};
+$('stop-server').onclick=()=>{running=false;paint();};
+function sourceFrame(absent) {
+  completed.clear();active=-1;errorAt=-1;pairReadyFrame=false;reuse=false;running=false;endWaiting();
+  panels.forEach(panel=>panel.querySelector('[data-status]').textContent='Not started');
+  document.querySelector('input[value="update"]').checked=true;buttons[1].textContent='Update Rust';
+  $('path-note').textContent='SteamCMD updates a clean Workspace; a new Rust Draft archive is created before Apply Rust.';
+  $('installed-rust').textContent='26139947';$('installed-oxide').textContent='2.0.7839';
+  $('installed-release').textContent=absent?'No release applied':'rust-26139947-oxide-2.0.7839 (not yet checked)';
+  $('source-release').textContent=absent?'No published Release confirmed':'Unconfirmed — Check State required';
+  $('source-archive').textContent='Not checked';
+  $('source-note').textContent=absent?'Source remains unconfirmed. Apply a published pair in Release Apply, return here, then Check State.':'Successful Release re-Apply, even of the same pair, invalidates prior Manual progress. Check State is required again.';
+  panels[0].querySelector('[data-status]').textContent=absent?'Source unavailable':'Not checked';
+  document.querySelectorAll('[data-build]').forEach(el=>el.textContent='Not prepared');
+  $('workspace').textContent='Not prepared';$('draft-archive').textContent='Not prepared';$('apply-source').textContent='Prepared Rust Workspace';$('pair-oxide').textContent='Not applied';$('oxide-archive').textContent='Not prepared';
+  $('oxide-versions').hidden=true;$('load-versions').textContent='Load Versions';$('operation-error').hidden=true;
+  $('operation-message').textContent='Example source state shown; no Release Apply action was invoked.';openStage(0);paint();
+}
+$('preview-no-source').onclick=()=>sourceFrame(true);
+$('preview-reapply').onclick=()=>sourceFrame(false);
+$('exit-workspace').onclick=()=>{$('exit-note').hidden=false;};
+paint();
+
+</script>
+</body>
+</html>

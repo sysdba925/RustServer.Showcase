@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "formats": [
+    "env"
+  ],
+  "syntax": {
+    "encoding": "UTF-8",
+    "assignment": "KEY=VALUE",
+    "comments": "Blank lines and lines starting with # are ignored.",
+    "values": "Only unquoted, single-line uppercase keys; whitespace around values is trimmed; file is never executed."
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^RUSTSERVER_[A-Z0-9_]+$": {
+      "type": "string",
+      "description": "Other platform-owned topology/environment fields are accepted but ignored by the Updater configuration validator."
+    }
+  },
+  "properties": {
+    "RUSTSERVER_UPDATER_BIND_ADDRESS": {
+      "type": "string",
+      "required": true,
+      "configurationKey": "RUSTSERVER_UPDATER_BIND_ADDRESS",
+      "constraints": "Canonical IPv4 bind address.",
+      "secret": false
+    },
+    "RUSTSERVER_UPDATER_PORT": {
+      "type": "integer",
+      "required": true,
+      "configurationKey": "RUSTSERVER_UPDATER_PORT",
+      "constraints": "Port from 1 to 65535.",
+      "secret": false
+    },
+    "OPERATIONS__STORAGEPATH": {
+      "type": "string",
+      "required": false,
+      "configurationKey": "Operations:StoragePath",
+      "default": "/var/lib/rustserver/updater/operations",
+      "constraints": "Absolute durable operation store directory.",
+      "secret": false
+    },
+    "APPLICATIONREGISTRY__STORAGEPATH": {
+      "type": "string",
+      "required": false,
+      "configurationKey": "ApplicationRegistry:StoragePath",
+      "default": "/etc/rustserver/updater/applications.ini",
+      "constraints": "Absolute read-only applications.ini file, containing valid registrations.",
+      "secret": false
+    },
+    "APPLICATIONREGISTRY__UPDATERAPPLICATIONNAME": {
+      "type": "string",
+      "required": false,
+      "configurationKey": "ApplicationRegistry:UpdaterApplicationName",
+      "default": "RustServer.Updater",
+      "constraints": "Non-empty self-update registration name.",
+      "secret": false
+    },
+    "RELEASECHANNEL__STORAGEPATH": {
+      "type": "string",
+      "required": false,
+      "configurationKey": "ReleaseChannel:StoragePath",
+      "default": "/etc/rustserver/updater-release-channel",
+      "constraints": "Absolute readable file containing Development or Production.",
+      "secret": false
+    },
+    "PACKAGEPREPARATION__STORAGEPATH": {
+      "type": "string",
+      "required": false,
+      "configurationKey": "PackagePreparation:StoragePath",
+      "default": "/var/lib/rustserver/updater/staging",
+      "constraints": "Absolute package staging directory.",
+      "secret": false
+    },
+    "PACKAGEPREPARATION__MAXIMUMARCHIVEBYTES": {
+      "type": "integer",
+      "required": false,
+      "configurationKey": "PackagePreparation:MaximumArchiveBytes",
+      "default": 536870912,
+      "constraints": "Positive limit in bytes.",
+      "secret": false
+    },
+    "PACKAGEPREPARATION__MAXIMUMCHECKSUMBYTES": {
+      "type": "integer",
+      "required": false,
+      "configurationKey": "PackagePreparation:MaximumChecksumBytes",
+      "default": 1048576,
+      "constraints": "Positive limit in bytes.",
+      "secret": false
+    },
+    "PACKAGEPREPARATION__MAXIMUMEXTRACTEDBYTES": {
+      "type": "integer",
+      "required": false,
+      "configurationKey": "PackagePreparation:MaximumExtractedBytes",
+      "default": 1073741824,
+      "constraints": "Positive limit in bytes.",
+      "secret": false
+    },
+    "PACKAGEPREPARATION__MAXIMUMARCHIVEENTRIES": {
+      "type": "integer",
+      "required": false,
+      "configurationKey": "PackagePreparation:MaximumArchiveEntries",
+      "default": 20000,
+      "constraints": "Positive entry count.",
+      "secret": false
+    },
+    "DEPLOYMENTEXECUTOR__REQUESTSTORAGEPATH": {
+      "type": "string",
+      "required": false,
+      "configurationKey": "DeploymentExecutor:RequestStoragePath",
+      "default": "/var/lib/rustserver/updater/deployment-requests",
+      "constraints": "Absolute directory for unprivileged executor requests.",
+      "secret": false
+    },
+    "DEPLOYMENTEXECUTOR__TRANSACTIONSTORAGEPATH": {
+      "type": "string",
+      "required": false,
+      "configurationKey": "DeploymentExecutor:TransactionStoragePath",
+      "default": "/var/lib/rustserver/updater/deployments",
+      "constraints": "Absolute directory for executor-owned transactions.",
+      "secret": false
+    },
+    "DEPLOYMENTEXECUTOR__SOCKETPATH": {
+      "type": "string",
+      "required": false,
+      "configurationKey": "DeploymentExecutor:SocketPath",
+      "default": "/run/rustserver-deployment-executor.sock",
+      "constraints": "Absolute Unix domain socket path.",
+      "secret": false
+    }
+  },
+  "required": [
+    "RUSTSERVER_UPDATER_BIND_ADDRESS",
+    "RUSTSERVER_UPDATER_PORT"
+  ],
+  "externalSecrets": [
+    {
+      "name": "RUSTSERVER_UPDATER_GITHUB_TOKEN_FILE",
+      "required": false,
+      "kind": "systemd LoadCredential reference",
+      "constraints": "Path supplied by the running systemd service; the API reads token contents only when GitHub operations require authentication. Never store token contents in an ENV file."
+    }
+  ]
+}

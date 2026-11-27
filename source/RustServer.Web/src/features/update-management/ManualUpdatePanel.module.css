@@ -1,0 +1,92 @@
+.root { margin-top: 20px; color: #e7e2da; }
+.heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+.heading h2 { margin: 0; font-size: 22px; text-transform: uppercase; }
+.workflowStatus { color: #aaa69e; font-size: 13px; }
+.stageNav { display: flex; align-items: stretch; gap: 18px; padding: 12px 0 18px; overflow-x: auto; }
+.stageNav button:not(:last-child)::after {
+  content: '▶'; position: absolute; right: -14px; top: 50%;
+  transform: translateY(-50%); color: #85857c; font-size: 11px; pointer-events: none;
+}
+.stageNav button { position: relative; min-width: 0; flex: 1; min-height: 68px; padding: 12px 10px; text-align: center; border: 0; border-radius: 0; background: #343431; color: #c1c1ba; cursor: pointer; font-weight: 700; }
+.stageNav button[aria-current="step"] { filter: brightness(1.22); border-bottom: 4px solid currentColor; color: #f1f1e8; }
+.stageNav button[data-state="completed"] { background: #4c672f; color: #edf3df; }
+.stageNav button[data-state="next"] { background: #bb702f; color: #fff4e8; }
+.stageNav button[data-state="running"] { background: #554b32; color: #f0e4ad; }
+.stageNav button[data-state="failed"], .stageNav button[data-state="interrupted"] { border-color: #ad5348; color: #ffb7a6; }
+.stageNav .stageIcon { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 500; }
+.stageNav .stageLabel { display: block; }
+.workspaceColumns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.stageColumn, .monitorColumn { min-width: 0; }
+.panel { padding: 22px; background: #1d1d1b; border: 1px solid #35332f; margin-bottom: 20px; }
+.stagePanel { min-height: 320px; background: #30302d; }
+.monitorColumn .panel { background: #1d1d1b; }
+.monitorColumn h3 { margin: 0 0 16px; font-size: 17px; text-transform: uppercase; }
+.operationFacts { display: grid; grid-template-columns: minmax(98px, 130px) minmax(0, 1fr); gap: 8px 12px; }
+.operationFacts dt { color: #adada4; }
+.operationFacts dd { margin: 0; overflow-wrap: anywhere; }
+.stageHeading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 18px; }
+.stageHeading h3 { margin: 0; font-size: 20px; text-transform: uppercase; }
+.stageHeading button, .stageActions button, .linkButton, .errorBox button { padding: 10px 15px; border: 1px solid #555149; background: #302e2a; color: #e7e2da; cursor: pointer; font-weight: 700; }
+.stageHeading .primary, .stageActions .primary { border-color: #647e38; background: #647e38; color: #fff; }
+.stageHeading button:disabled { opacity: .5; cursor: not-allowed; }
+.stageActions { display: flex; flex-wrap: wrap; gap: 10px; }
+.details { display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); gap: 10px 18px; margin: 0 0 18px; }
+.details dt { color: #aaa69e; }
+.details dd { margin: 0; overflow-wrap: anywhere; }
+.note { color: #aaa69e; line-height: 1.5; margin: 12px 0; }
+.linkButton { display: inline-block; color: #c5db84; background: transparent; }
+.preparation { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; }
+.options { border: 1px solid #39342e; padding: 12px; min-width: 0; }
+.options legend { color: #aaa69e; }
+.options label { display: block; margin: 9px 0; }
+.options input { margin-right: 8px; }
+.versionPlaceholder { padding: 16px; border: 1px solid #39342e; color: #aaa69e; margin: 14px 0; }
+.versionList { max-height: 360px; overflow: auto; max-width: 100%; }
+.versionTable { border-spacing: 0; border-collapse: collapse; width: 100%; color: #e7e2da; font-size: 13px; }
+.versionTable th { position: sticky; top: 0; background: #111110; color: #aaa69e; text-align: left; font-weight: 600; }
+.versionTable td, .versionTable th { padding: 12px 10px; border-bottom: 1px solid #39342e; }
+.versionTable .selectableVersionRow { cursor: pointer; }
+.versionTable .selectableVersionRow:hover td { background: #302d24; }
+.versionTable .selectedVersionRow td,
+.versionTable .selectedVersionRow:hover td { background: #41522b; color: #f6f9ea; }
+.versionTable input { cursor: pointer; }
+.versionTable input:disabled { cursor: not-allowed; }
+.confirmation { margin: 20px 0 0; padding: 16px; background: #302e2a; border: 1px solid #8a8462; }
+.confirmation p { margin: 10px 0 16px; }
+.confirmation button { padding: 10px 15px; background: #302e2a; border: 1px solid #555149; color: #e7e2da; cursor: pointer; }
+.confirmation .primary { background: #647e38; border-color: #647e38; color: #fff; }
+.confirmation button:disabled { opacity: .5; cursor: not-allowed; }
+.workflowError { margin: 0 0 16px; padding: 14px; border-left: 4px solid #de644e; background: #3c1713; color: #ffe2da; }
+.workflowError button { padding: 8px 12px; margin-left: 12px; border: 1px solid #555149; background: #302e2a; color: #e7e2da; cursor: pointer; }
+.progress { margin-top: 15px; border-top: 1px solid #39342e; padding-top: 12px; }
+.progress p { margin: 4px 0 10px; }
+.progress progress { display: block; width: 100%; height: 8px; margin: 8px 0; accent-color: #647e38; }
+.operationStatus { color: #aaa69e; font-size: 13px; overflow-wrap: anywhere; }
+.milestones { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid #39342e; }
+.milestones li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid #39342e; }
+.milestoneName { min-width: 0; overflow-wrap: anywhere; }
+.milestoneStatus { display: inline-flex; align-items: center; flex: none; gap: 8px; color: #aaa69e; font-size: 13px; }
+.milestoneIcon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; font-size: 15px; font-weight: 900; }
+.milestones li[data-state="completed"] .milestoneName,
+.milestones li[data-state="completed"] .milestoneStatus { color: #a5c66d; }
+.milestones li[data-state="working"] .milestoneName,
+.milestones li[data-state="working"] .milestoneStatus { color: #f0e4ad; }
+.milestones li[data-state="failed"] .milestoneName,
+.milestones li[data-state="failed"] .milestoneStatus,
+.milestones li[data-state="interrupted"] .milestoneName,
+.milestones li[data-state="interrupted"] .milestoneStatus { color: #ffb7a6; }
+
+.log { max-height: 300px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 15px; background: #111110; color: #d4d2ce; font-size: 13px; line-height: 1.5; }
+.errorBox { padding: 14px; border-left: 4px solid #de644e; background: #3c1713; color: #ffe2da; margin-top: 14px; }
+.errorBox pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.errorBox button { margin-top: 6px; }
+@media (max-width: 960px) {
+  .workspaceColumns { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 650px) {
+  .panel { padding: 16px; }
+  .stageNav button { min-width: 105px; padding: 10px 7px; font-size: 12px; }
+  .details { grid-template-columns: 1fr; gap: 5px; }
+  .details dd { margin-bottom: 12px; }
+  .preparation { grid-template-columns: 1fr; }
+}

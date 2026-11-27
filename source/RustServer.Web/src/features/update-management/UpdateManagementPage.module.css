@@ -1,0 +1,175 @@
+.workspace {
+  min-height: 100vh;
+  padding: 30px clamp(16px, 4vw, 60px);
+  background: #0d0d0c;
+  color: #e7e2da;
+}
+.header, .headerActions, .actions, .tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.header h1 { font-size: 30px; text-transform: uppercase; }
+.headerActions { justify-content: flex-end; }
+.tabs { justify-content: flex-start; padding: 16px 0; border-bottom: 1px solid #39342e; }
+.tabs button, .actions button, .catalogControls button, .panel button, .dialog button, .headerActions button {
+  padding: 10px 15px;
+  background: #302e2a;
+  color: #e7e2da;
+  border: 1px solid #555149;
+  cursor: pointer;
+  font-weight: 700;
+}
+.tabs button:last-child { margin-left: auto; font-size: 13px; }
+.tabs .selected, .primary { background: #647e38 !important; border-color: #647e38 !important; }
+.panel .releaseReset {
+  background: #301916;
+  color: #f7c1b8;
+  border-color: #a85243;
+  font-size: 12px;
+}
+.headerActions .exit {
+  background: transparent;
+  color: #c9c5bc;
+  border-color: #555149;
+  font-weight: 500;
+}
+.panel { margin-top: 20px; padding: 24px; background: #181817; border: 1px solid #35332f; }
+.panel h2 { margin: 0 0 14px; font-size: 19px; text-transform: uppercase; }
+.actions h2 { margin: 0; }
+.muted { color: #aaa69e; }
+.releaseLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(330px, 1fr);
+  align-items: stretch;
+  gap: 20px;
+}
+.releaseLayout > .panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.tableScroll { max-height: 320px; overflow: auto; margin-top: 18px; }
+.tableScroll table { width: 100%; border-collapse: collapse; text-align: left; min-width: 500px; }
+.tableScroll td, .tableScroll th { border-bottom: 1px solid #39342e; padding: 12px; }
+.releaseRow { cursor: pointer; }
+.releaseRow:hover td { background: #302d24; }
+.releaseRow.active td, .releaseRow.active:hover td {
+  background: #41522b;
+  color: #f6f9ea;
+}
+.releaseRow input { cursor: pointer; }
+.releaseRow input:disabled { cursor: not-allowed; }
+.catalogControls {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+.modeFieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.modeFieldset legend { margin-bottom: 10px; font-size: 13px; color: #aaa69e; font-weight: 700; }
+.modeFieldset label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.modeFieldset input { accent-color: #a5c66d; }
+.modeFieldset:disabled label { opacity: .5; cursor: not-allowed; }
+.progressPanel { min-width: 0; }
+.releaseStatus {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 8px 12px;
+  margin: 0 0 8px;
+  background: #302e2a;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.panel progress {
+  width: 100%;
+  height: 8px;
+  margin: 12px 0 20px;
+  accent-color: #647e38;
+}
+.steps { list-style: none; padding: 0; margin: 0; }
+.steps li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #39342e;
+}
+.steps .stepName { color: #e7e2da; }
+.steps .done .stepName { color: #a5c66d; }
+.stepStatus { display: inline-flex; align-items: center; gap: 8px; flex: none; font-size: 13px; color: #aaa69e; }
+.steps .done .stepStatus { color: #a5c66d; }
+.stateIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 900;
+}
+.pendingIcon { background: #ddd8cf; }
+.doneIcon { background: #647e38; color: #fff; }
+.failedIcon { background: #8e302a; color: #fff; }
+.workingIcon {
+  background: transparent;
+  border: 2px solid #555149;
+  border-top-color: #c5db84;
+  border-radius: 50%;
+  animation: release-spin .8s linear infinite;
+}
+@keyframes release-spin { to { transform: rotate(360deg); } }
+.failure { padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; background: #3c1713; color: #ffe2da; }
+.overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: #000b; padding: 15px; }
+.dialog { padding: 28px; width: min(100%, 520px); background: #25231f; border: 1px solid #756a5b; }
+.dialog p { line-height: 1.55; }
+.dialog .actions { justify-content: flex-end; }
+.dialog .emergency { background: #3c1713; color: #ffd5c9; border-color: #a85243; }
+.successDialog {
+  text-align: center;
+  border-color: #647e38;
+}
+.successDialog h2 { font-size: 23px; text-transform: uppercase; }
+.successDialog button { min-width: 160px; margin-top: 12px; }
+.successCheck {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: #647e38;
+  color: #fff;
+  font-size: 30px;
+}
+.successRelease { color: #b8d78c; font-weight: 700; overflow-wrap: anywhere; }
+.workspace button:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 1090px) {
+  .releaseLayout { grid-template-columns: 1fr; }
+}
+@media (max-width: 650px) {
+  .header h1 { font-size: 25px; }
+  .tabs button:last-child { margin-left: 0; }
+  .actions { justify-content: flex-start; }
+  .panel { padding: 16px; }
+  .catalogControls { align-items: stretch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workingIcon { animation: none; }
+}

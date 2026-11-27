@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Server Release Management — Prototype V1</title>
+  <style>
+    /* Layout only: native browser typography, colors and form controls. */
+    body { margin: 16px; }
+    header { margin-bottom: 16px; }
+    .shell { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 24px; }
+    main { min-width: 0; }
+    .tabs, .installed { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 16px 0; }
+    .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    fieldset { min-width: 0; margin: 0 0 16px; }
+    dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+    dd { margin: 0; }
+    select { max-width: 100%; }
+    @media (max-width: 760px) {
+      .shell, .columns { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Shared application chrome is represented only as a placeholder. -->
+  <header>
+    <fieldset>
+      <legend>Shared header — existing application</legend>
+      RUSTSERVER / Control Panel
+    </fieldset>
+  </header>
+  <div class="shell">
+    <aside aria-label="Shared navigation placeholder">
+      <fieldset>
+        <legend>Shared sidebar</legend>
+        <p>Server</p>
+        <ul>
+          <li>Configuration</li>
+          <li>Runtime</li>
+          <li>Operations</li>
+        </ul>
+        <p>Existing navigation remains here.</p>
+      </fieldset>
+    </aside>
+
+    <main>
+      <h1>Update Management</h1>
+      <p>Prototype V1 — layout only. Example data; buttons do not execute operations.</p>
+
+      <nav class="tabs" aria-label="Update Management sections">
+        <button type="button" disabled>Manual Update</button>
+        <button type="button" aria-current="page"><strong>Release Apply</strong></button>
+        <span style="flex: 1" aria-hidden="true"></span>
+        <button type="button" disabled>Direct Update</button>
+      </nav>
+
+      <fieldset>
+        <legend>Installed state</legend>
+        <div class="installed">
+          <span>Rust Build ID: <strong>26139947</strong></span>
+          <span>Oxide: <strong>2.0.7839</strong></span>
+          <span>Release: <strong>No release applied</strong></span>
+          <span>Server: <strong>Stopped</strong></span>
+        </div>
+      </fieldset>
+
+      <!-- Matches the reference: software/workflow left, operation activity right. -->
+      <div class="columns">
+        <section aria-labelledby="release-apply-title">
+          <h2 id="release-apply-title">Release Apply</h2>
+
+          <fieldset>
+            <legend>Published releases</legend>
+            <p><button type="button">Load Releases</button></p>
+            <p>
+              <label for="release">Select Release</label><br>
+              <select id="release" name="release">
+                <option selected>rust-26139947-oxide-2.0.7839 (example)</option>
+              </select>
+            </p>
+            <dl>
+              <dt>Rust Build ID</dt><dd>26139947</dd>
+              <dt>Rust release date</dt><dd>Unknown</dd>
+              <dt>Oxide version</dt><dd>2.0.7839</dd>
+              <dt>Oxide release date</dt><dd>Unknown</dd>
+              <dt>Compatibility</dt><dd>Unknown</dd>
+              <dt>Published</dt><dd>—</dd>
+            </dl>
+          </fieldset>
+
+          <fieldset>
+            <legend>Rust</legend>
+            <p><strong>Selected</strong> → Downloaded → Extracted → Applied</p>
+            <p><button type="button">Download</button></p>
+            <p>Ready to download the selected Rust archive.</p>
+            <p><small>This button becomes Extract, then Apply as each step completes.</small></p>
+            <label for="rust-progress">Operation progress</label><br>
+            <progress id="rust-progress" max="100" value="0">0%</progress>
+            <span>Not started</span>
+          </fieldset>
+
+          <fieldset>
+            <legend>Oxide from selected Release</legend>
+            <dl>
+              <dt>Version</dt><dd>2.0.7839</dd>
+              <dt>Rust compatibility</dt><dd>Unknown</dd>
+              <dt>Status</dt><dd>Waiting for Rust Apply</dd>
+            </dl>
+            <p><button type="button" disabled>Apply Oxide</button></p>
+            <p><small>Available after the selected Rust build has been applied.</small></p>
+          </fieldset>
+        </section>
+
+        <section aria-labelledby="activity-title">
+          <h2 id="activity-title">Operation Activity</h2>
+          <fieldset>
+            <legend>Current operation</legend>
+            <p>No known operation.</p>
+          </fieldset>
+          <fieldset>
+            <legend>Operation Details / Error</legend>
+            <p>Operation steps, backend messages and detailed errors appear here.</p>
+            <p><button type="button" disabled>OK</button></p>
+          </fieldset>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

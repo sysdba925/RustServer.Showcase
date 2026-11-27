@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server Release Management — Prototype V6</title>
+</head>
+<body>
+<div id="release-apply-view">
+  <style>
+    :root { color-scheme:dark; font-family:"Roboto Condensed","Arial Narrow","Liberation Sans Narrow","Segoe UI",sans-serif; background:#0d0d0c; color:#d4d2ce; }
+    * { box-sizing:border-box; border-radius:0; }
+    body { margin:0; background:radial-gradient(ellipse at 8% 90%,#27130f 0%,transparent 34%),#0d0d0c; }
+    button,input { font:inherit; }
+    button { cursor:pointer; }
+    button:disabled { opacity:.42; cursor:not-allowed; }
+    button:focus-visible,summary:focus-visible,input:focus-visible,.release-scroll:focus-visible { outline:2px solid #c5db84; outline-offset:3px; }
+    [hidden] { display:none !important; }
+    #release-apply-view { position:relative; padding:32px clamp(16px,4vw,64px); min-height:100vh; font-size:15px; }
+    .workspace-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px; }
+    h2,h3 { text-transform:uppercase; font-weight:800; letter-spacing:.5px; }
+    h2 { margin:0; font-size:32px; }
+    h3 { font-size:19px; margin:24px 0 16px; }
+    .row { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+    button { border:0; padding:11px 18px; background:#647e38; color:#f6f9ea; font-weight:800; letter-spacing:.3px; transition:background-color .14s,color .14s; }
+    button:hover:not(:disabled) { background:#87a94c; color:#10140b; }
+    button:active:not(:disabled) { background:#52682f; color:#fff; transform:translateY(1px); }
+    button.neutral, #release-refresh { background:#302e2a; color:#e7e2da; }
+    button.neutral:hover:not(:disabled), #release-refresh:hover:not(:disabled) { background:#555149; color:#fff; }
+    #release-refresh.load-first { background:#647e38; color:#f6f9ea; }
+    #release-refresh.load-first:hover:not(:disabled) { background:#87a94c; color:#10140b; }
+    .installed { background:#1b1a18; padding:16px 20px; display:flex; flex-wrap:wrap; gap:12px 28px; }
+    .installed p { margin:0; overflow-wrap:anywhere; }
+    .installed strong { color:#aeca77; }
+    nav { margin:24px 0 30px; padding-bottom:20px; border-bottom:1px solid #36332e; }
+    nav button { background:#302e2a; }
+    nav button.selected { background:#647e38; }
+    .mode-label { display:block; margin-bottom:10px; color:#98958f; font-size:12px; font-weight:800; letter-spacing:1.2px; }
+    .mode-tabs { display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; }
+    .mode-tabs button { min-width:156px; }
+    .mode-tabs button:disabled { opacity:1; }
+    .mode-tabs .direct-mode { min-width:auto; background:#211f1b; color:#98958f; font-weight:500; }
+    .release-scroll { max-height:285px; overflow:auto; border:1px solid #35332f; margin:16px 0; scrollbar-color:#555149 #181817; scrollbar-width:thin; }
+    .releases { width:100%; border-collapse:separate; border-spacing:0; text-align:left; }
+    .releases th { position:sticky; top:0; z-index:1; background:#101010; color:#a5a19a; text-transform:uppercase; font-size:12px; letter-spacing:.7px; }
+    .releases th,.releases td { padding:13px 16px; border-bottom:1px solid #302e2a; white-space:nowrap; }
+    .releases tbody tr { background:#181817; }
+    .releases tbody tr:nth-child(even) { background:#1d1c1a; }
+    .releases tbody tr:has(input):hover { background:#353329; cursor:pointer; }
+    .releases tbody tr.chosen,.releases tbody tr.chosen:hover { background:#41522b; color:#f6f9ea; }
+    .releases input { appearance:none; width:18px; height:18px; margin:0; background:#ddd8cf; border:0; display:grid; place-content:center; cursor:pointer; }
+    .releases input:checked { background:#9fbd67; }
+    .releases input:checked::after { content:""; width:9px; height:5px; border-left:2px solid #17200c; border-bottom:2px solid #17200c; transform:rotate(-45deg) translateY(-1px); }
+    #list-status,.note { color:#98958f; font-size:13px; }
+    #release-apply { min-width:180px; margin:8px 0; }
+    #release-progress { margin-top:24px; padding:20px 24px; background:#181817; border:1px solid #35332f; }
+    #release-status { margin:0; display:inline-block; background:#302e2a; padding:8px 12px; font-size:16px; }
+    #release-status.completed { background:#647e38; color:#f6f9ea; }
+    #release-status.failed { background:#8e302a; color:#fff; }
+    progress { display:block; width:min(420px,100%); height:8px; margin:20px 0 12px; appearance:none; border:0; background:#302e2a; color:#9fbd67; }
+    progress::-webkit-progress-bar { background:#302e2a; }
+    progress::-webkit-progress-value { background:#9fbd67; }
+    progress::-moz-progress-bar { background:#9fbd67; }
+    .stage-table { width:320px; max-width:100%; border-collapse:collapse; }
+    .stage-table th { font-weight:500; text-align:left; padding:10px 16px 10px 0; }
+    .stage-table td { width:40px; text-align:center; }
+    .state-icon { display:inline-flex; position:relative; width:18px; height:18px; align-items:center; justify-content:center; vertical-align:middle; }
+    .pending { background:#ddd8cf; }
+    .done { background:#647e38; }
+    .done::after { content:""; width:9px; height:5px; border-left:2px solid #f6f9ea; border-bottom:2px solid #f6f9ea; transform:rotate(-45deg) translateY(-1px); }
+    .failed-icon { background:#8e302a; color:#fff; font-weight:800; }
+    .spinner { background:transparent; border:2px solid #555149; border-top-color:#c5db84; border-radius:50%; animation:release-spin .8s linear infinite; }
+    @keyframes release-spin { to { transform:rotate(360deg); } }
+    details { margin-top:20px; padding:16px 20px; background:#1b1a18; border:1px solid #36332e; }
+    summary { cursor:pointer; list-style:none; font-weight:700; }
+    summary::-webkit-details-marker { display:none; }
+    summary::before { content:"+"; display:inline-block; width:24px; color:#aeca77; }
+    details[open]>summary::before { content:"−"; }
+    details .row { margin-top:16px; }
+    .demo-option { display:flex; align-items:center; gap:10px; margin-top:20px; color:#98958f; font-size:13px; }
+    input[type=checkbox] { accent-color:#647e38; width:16px; height:16px; }
+    #release-log { white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.6 Consolas,monospace; }
+    .error-box { margin-top:16px; padding:16px; background:#3c1713; border-left:4px solid #de644e; color:#ffe2da; }
+    .error-box h4 { margin:0 0 8px; text-transform:uppercase; }
+    .error-box pre { white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.6 Consolas,monospace; }
+    .load-overlay { position:fixed; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; padding:20px; background:#090908d4; backdrop-filter:blur(3px); }
+    .load-message { display:flex; align-items:center; gap:16px; padding:28px 36px; background:#201f1c; border:1px solid #766d5b; font-weight:700; text-transform:uppercase; }
+    @media(max-width:600px) { h2 { font-size:25px; } .workspace-head { align-items:flex-start; } .workspace-head button { margin-left:auto; } nav { gap:8px; } nav button { padding:10px 12px; } #release-progress { padding:16px; } }
+    @media(prefers-reduced-motion:reduce) { *,*::after { animation:none !important; transition:none !important; } }
+
+  </style>
+  <!-- Full-page workspace; shared header/sidebar intentionally hidden. Auto Apply is the proposed V6 interaction, not implemented backend behavior. -->
+  <div id="workspace-controls">
+  <div class="workspace-head"><h2>Update Management</h2><button id="exit-workspace" class="neutral" type="button" aria-describedby="exit-note">Exit Update Management</button></div>
+  <!-- Exit is intentionally a non-navigating placeholder until its behavior is agreed. -->
+  <span id="exit-note" hidden>Exit behavior is not implemented in this prototype.</span>
+  <div class="installed">
+  <div>Server: <strong>Stopped</strong></div>
+  <p>Installed: Rust <span id="installed-rust">26139947</span> · Oxide <span id="installed-oxide">2.0.7839</span> · <span id="installed-release">No release applied</span></p>
+  </div>
+  <nav aria-labelledby="update-mode-label">
+    <span class="mode-label" id="update-mode-label">UPDATE MODE</span>
+    <div class="mode-tabs">
+      <button type="button" disabled>Manual Update</button>
+      <button type="button" class="selected" aria-current="page">Release Apply</button>
+      <button type="button" class="direct-mode" disabled>Direct Update</button>
+    </div>
+  </nav>
+  <div class="row"><strong>Published Releases</strong><button id="release-refresh" class="load-first">Load Releases</button></div>
+  <div class="release-scroll" role="region" aria-label="Published releases" tabindex="0">
+    <table class="releases">
+      <thead><tr><th scope="col">Select</th><th scope="col">Release</th><th scope="col">Rust Build</th><th scope="col">Oxide Version</th><th scope="col">Compatibility</th><th scope="col">Release Date</th></tr></thead>
+      <tbody id="release-rows"><tr><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody>
+    </table>
+  </div>
+  <p id="list-status" role="status">Release list not loaded.</p>
+  <button id="release-apply" disabled>Apply Release</button>
+  <p class="note">Prototype V6 · Example data and placeholder releases · Installation is simulated</p>
+  <section id="release-progress" hidden aria-live="polite">
+    <h3 id="release-status">Applying Release…</h3>
+    <progress id="release-meter" value="0" max="5" aria-label="Release progress"></progress>
+    <table class="stage-table" aria-label="Apply stages"><tbody id="release-stages"></tbody></table>
+  </section>
+  <details id="release-advanced">
+    <summary>Advanced / Step-by-step</summary>
+    <div class="row"><button data-step="0" disabled>Download</button><button data-step="1" disabled>Extract</button><button data-step="2" disabled>Apply Rust</button><button data-step="3" disabled>Apply Oxide</button></div>
+    <label class="demo-option"><input type="checkbox" id="simulate-error">Demo: fail the next operation</label>
+  </details>
+  <details id="operation-details"><summary>Operation Details / Errors</summary>
+    <p id="release-log">No active operation.</p>
+    <div id="operation-error" class="error-box" hidden role="alert" tabindex="-1">
+      <h4>Operation failed</h4><pre id="server-error"></pre><button id="error-ok" type="button">OK</button>
+    </div>
+  </details>
+  </div>
+  <div id="load-overlay" class="load-overlay" hidden>
+    <div class="load-message" role="status" aria-live="polite"><span class="state-icon spinner" aria-hidden="true"></span>Loading releases…</div>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById('release-apply-view');
+      const $ = selector => root.querySelector(selector);
+      const controlsRoot = $('#workspace-controls'), apply = $('#release-apply');
+      const refresh = $('#release-refresh'), rows = $('#release-rows'), overlay = $('#load-overlay');
+      const log = $('#release-log'), details = $('#operation-details'), errorBox = $('#operation-error');
+      const failureToggle = $('#simulate-error');
+      const manual = [...root.querySelectorAll('[data-step]')];
+      const steps = ['Download Rust', 'Extract Rust', 'Apply Rust', 'Apply Oxide', 'Verify installation'];
+      const releases = Array.from({length:16}, (_,i) => ({
+        id:'demo-' + i, name:i === 0 ? 'rust-26139947-oxide-2.0.7839' : 'Release placeholder ' + String(i+1).padStart(2,'0'),
+        rust:i === 0 ? '26139947' : '—', oxide:i === 0 ? '2.0.7839' : '—', compatibility:'Unknown', date:'Unknown'
+      }));
+      let selected = null, loading = false, busy = false, completed = 0, active = -1, failedStep = -1;
+      const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
+      // Local simulation only. Backend remains authoritative in implementation.
+      // Successful re-apply invalidates prior Manual progress, even for the same
+      // release. Failed Apply must never imply rollback or a successful reset.
+      function controls() {
+        apply.disabled = loading || busy || !selected;
+        refresh.disabled = loading || busy;
+        $('#exit-workspace').disabled = loading || busy;
+        failureToggle.disabled = loading || busy;
+        manual.forEach((button,i) => button.disabled = loading || busy || !selected || i !== completed);
+        rows.querySelectorAll('input').forEach(input => input.disabled = loading || busy);
+      }
+      function clearError() { errorBox.hidden = true; $('#server-error').textContent = ''; failedStep = -1; }
+      function reportError(message) {
+        $('#server-error').textContent = message;
+        errorBox.hidden = false; details.open = true;
+        log.textContent = 'Operation failed. See the full error below.';
+        requestAnimationFrame(() => { errorBox.scrollIntoView({block:'nearest'}); errorBox.focus({preventScroll:true}); });
+      }
+      function simulatedFailure(operation) {
+        if (!failureToggle.checked) return;
+        failureToggle.checked = false;
+        throw new Error('DEMO SERVER ERROR\nOperation: ' + operation + '\nCode: UPSTREAM_UNAVAILABLE\nThe upstream request timed out after 30 seconds.\nDetails: No valid response was received from the configured release source.\nCompleted steps remain recorded. No rollback is implied.\nThis is a simulated error; no server request was sent.');
+      }
+      function fillRows() {
+        rows.replaceChildren(...releases.map(release => {
+          const row = document.createElement('tr');
+          row.classList.toggle('chosen', selected === release);
+          const cell = document.createElement('td'), choice = document.createElement('input');
+          choice.type = 'radio'; choice.name = 'release'; choice.value = release.id;
+          choice.checked = selected === release; choice.setAttribute('aria-label','Select ' + release.name);
+          cell.append(choice); row.append(cell);
+          [release.name, release.rust, release.oxide, release.compatibility, release.date].forEach(value => {
+            const td = document.createElement('td'); td.textContent = value; row.append(td);
+          });
+          function select() {
+            if (busy || loading || selected === release) return;
+            selected = release; completed = 0; active = -1; clearError();
+            $('#release-progress').hidden = true; apply.textContent = 'Apply Release';
+            rows.querySelectorAll('tr').forEach(item => item.classList.remove('chosen'));
+            row.classList.add('chosen'); choice.checked = true;
+            log.textContent = 'Selected: ' + release.name + '. Installed state unchanged.'; controls();
+          }
+          row.addEventListener('click',select); choice.addEventListener('change',select);
+          return row;
+        }));
+      }
+      function render() {
+        $('#release-progress').hidden = false; $('#release-meter').value = completed;
+        const status = $('#release-status');
+        status.textContent = failedStep >= 0 ? 'Failed' : completed === 5 ? 'Completed' : busy ? 'Applying Release' : 'Ready for next step';
+        status.classList.toggle('completed',completed === 5 && failedStep < 0);
+        status.classList.toggle('failed',failedStep >= 0);
+        $('#release-stages').replaceChildren(...steps.map((label,i) => {
+          const row = document.createElement('tr'), name = document.createElement('th'), cell = document.createElement('td');
+          name.scope = 'row'; name.textContent = label;
+          const icon = document.createElement('span');
+          const kind = i === failedStep ? 'failed-icon' : i < completed ? 'done' : i === active ? 'spinner' : 'pending';
+          icon.className = 'state-icon ' + kind; icon.setAttribute('role','img');
+          icon.setAttribute('aria-label',kind === 'done' ? 'Done' : kind === 'spinner' ? 'In progress' : kind === 'failed-icon' ? 'Failed' : 'Not started');
+          if (kind === 'failed-icon') icon.textContent = '!';
+          cell.append(icon); row.append(name,cell); return row;
+        }));
+        controls();
+      }
+      async function runStage(index, auto) {
+        clearError(); busy = true;
+        try {
+          for (let i=index; i<steps.length; i++) {
+            active = i; log.textContent = steps[i] + '… (simulation)'; render();
+            await wait(1100); simulatedFailure(steps[i]);
+            completed = i + 1;
+            if (!auto && completed < 4) break;
+          }
+          active = -1; busy = false;
+          if (completed === 5) {
+            $('#installed-rust').textContent = selected.rust;
+            $('#installed-oxide').textContent = selected.oxide;
+            $('#installed-release').textContent = selected.name + ' (demo)';
+            log.textContent = 'Completed. All five steps finished successfully. No server files changed.';
+            apply.textContent = 'Apply Release again';
+          } else log.textContent = steps[completed-1] + ' completed (simulation).';
+          render();
+        } catch (error) {
+          failedStep = active; active = -1; busy = false; render(); reportError(error.message);
+        } finally { busy = false; controls(); }
+      }
+      apply.addEventListener('click', () => {
+        if (busy || loading || !selected) return;
+        completed = 0; runStage(0,true);
+      });
+      manual.forEach((button,i) => button.addEventListener('click', () => {
+        if (!busy && !loading && selected && completed === i) runStage(i,false);
+      }));
+      refresh.addEventListener('click', async () => {
+        if (busy || loading) return;
+        clearError(); loading = true; controls(); controlsRoot.inert = true;
+        root.setAttribute('aria-busy','true'); overlay.hidden = false;
+        let failure = null;
+        try {
+          await wait(1600); simulatedFailure('Load Releases'); fillRows();
+          refresh.classList.remove('load-first');
+          $('#list-status').textContent = 'Loaded: ' + releases.length + ' example releases';
+          log.textContent = 'Release list loaded locally. No API request.';
+        } catch (error) {
+          failure = error;
+          $('#list-status').textContent = 'Loading failed. Select Load Releases to retry.';
+        } finally {
+          loading = false; controlsRoot.inert = false; overlay.hidden = true;
+          root.removeAttribute('aria-busy'); controls();
+          if (failure) reportError(failure.message); else refresh.focus();
+        }
+      });
+      $('#error-ok').addEventListener('click', () => {
+        clearError(); if (!$('#release-progress').hidden) render();
+        log.textContent = 'Error acknowledged. Completed steps are preserved; no rollback was performed.';
+      });
+      controls();
+    })();
+  </script>
+</div>
+</body>
+</html>
